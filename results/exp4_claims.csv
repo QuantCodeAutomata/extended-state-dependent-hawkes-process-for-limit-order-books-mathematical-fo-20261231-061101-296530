@@ -3,7 +3,7 @@ rho(1) is sub-critical (< 1),True,0.7616
 rho(2+) is sub-critical (< 1),False,1.1574
 rho_global is sub-critical (< 1),True,0.9070
 no divergent ExsdHawkes path,True,0 divergent
-market curve inside the mean +/- SD band at every tau,True,22 of 22 intervals
-simulated mean decays from the smallest to the largest tau,True,ratio 0.980
+market curve inside the mean +/- SD band at every tau,False,5 of 22 intervals
+simulated mean decays from the smallest to the largest tau,False,ratio 1.002
 market curve decays from the smallest to the largest tau,True,ratio 0.720
-simulated mean has the order of magnitude of the market curve,True,largest ratio 1.543
+simulated mean has the order of magnitude of the market curve,True,largest ratio 1.546

@@ -159,6 +159,20 @@ def sensitivity_table(sample: EventSample, base: Model, thresholds: tuple[int, .
     return pd.DataFrame(rows, columns=columns)
 
 
+def marking_table(sample: EventSample, base: Model) -> pd.DataFrame:
+    """Spectral radii under both readings of the state that marks a parent event."""
+    other = models.fit_model(models.EXSD, sample, by_arrival=not base.by_arrival)
+    rows = []
+    for model in (base, other):
+        marking = "arrival state" if model.by_arrival else "resulting state"
+        rows.append((marking, *radii(sample, model),
+                     *radii(sample, model, dropped=PRICE_IMPROVING)))
+    columns = ["parent_marked_by", "rho_1", "rho_2+", "rho_global",
+               "rho_1_without_ALS_ALB", "rho_2+_without_ALS_ALB",
+               "rho_global_without_ALS_ALB"]
+    return pd.DataFrame(rows, columns=columns)
+
+
 def branching_comparison(model: Model) -> pd.DataFrame:
     """The highlighted entries of Figure 3."""
     matrices = spectral.branching_matrices(model.alpha, model.beta)
@@ -200,6 +214,7 @@ def run(sample: EventSample, ticker: str, days: list[str],
         "exp1_boundary_checks": boundary_checks(sample, model),
         "exp1_spectral_radii": radius_table(sample, model, config.PAPER_RADII_8306),
         "exp1_radius_sensitivity": sensitivity_table(sample, model, thresholds, bounds),
+        "exp1_marking_sensitivity": marking_table(sample, model),
         "exp1_branching_comparison": branching_comparison(model),
         "exp1_kernels": kernel_table(model),
         "exp1_baselines": nu,
