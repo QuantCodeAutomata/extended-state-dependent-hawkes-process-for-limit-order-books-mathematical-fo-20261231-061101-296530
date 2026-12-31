@@ -43,10 +43,11 @@ def _advance(dt, integrate, alpha, beta, decayed, deriv, comp_alpha, comp_beta):
 
 @njit(cache=True, nogil=True)
 def _loglik(nu, alpha, beta, excited, gate, time, etype, parent, prev_state, last_state,
-            offsets, start, end):
+            offsets, start, end, n_decays):
     """ln L_H of one excited type and its gradient in (nu, alpha, beta).
 
-    ``gate[x]`` is Phi_{e,x}; ``parent[n]`` is the kernel column of event n, or -1;
+    ``gate[x]`` is Phi_{e,x}; ``parent[n]`` is the parent channel of event n, or -1,
+    which excites the ``n_decays`` consecutive kernels of that channel;
     ``last_state[d]`` is the state after the last event of session d.
     """
     n_kernels = alpha.shape[0]
@@ -94,7 +95,9 @@ def _loglik(nu, alpha, beta, excited, gate, time, etype, parent, prev_state, las
                     log_alpha[k] += decayed[k] / intensity
                     log_beta[k] += alpha[k] * deriv[k] / intensity
             if parent[n] >= 0:
-                decayed[parent[n]] += 1.0
+                first = parent[n] * n_decays
+                for k in range(first, first + n_decays):
+                    decayed[k] += 1.0
     value = log_sum - nu * exposure - excitation
     return value, log_nu - exposure, log_alpha - comp_alpha, log_beta - comp_beta
 
@@ -121,6 +124,7 @@ class _Design:
     sample: EventSample
     parent: np.ndarray
     active: np.ndarray
+    scale: np.ndarray
     last_state: np.ndarray
     prev_state: np.ndarray
 
@@ -137,21 +141,23 @@ def _design(sample: EventSample, n_states: int, min_parent_events: int,
     state = sample.state if n_states > 1 else np.zeros_like(sample.state)
     prev_state = sample.prev_state if n_states > 1 else np.zeros_like(sample.prev_state)
     channel = sample.etype * n_states + parent_states(sample, n_states, by_arrival)
-    counts = np.bincount(channel, minlength=N_TYPES * n_states)
+    counts = np.bincount(channel[sample.in_window()], minlength=N_TYPES * n_states)
     active = np.flatnonzero(counts >= min_parent_events)
     column = np.full(N_TYPES * n_states, -1, dtype=np.int64)
     column[active] = np.arange(len(active))
     last = np.maximum(sample.offsets[1:] - 1, 0)
-    return _Design(sample, column[channel], active, state[last], prev_state)
+    # The curvature of ln L_H in one kernel grows with its parent count.
+    scale = np.sqrt(np.maximum(counts[active], 1) / max(counts.max(), 1))
+    return _Design(sample, column[channel], active, scale, state[last], prev_state)
 
 
 def _evaluate(design: _Design, excited: int, gate: np.ndarray, nu: float,
-              alpha: np.ndarray, beta: np.ndarray) -> tuple:
+              alpha: np.ndarray, beta: np.ndarray, n_decays: int = 1) -> tuple:
     start, end = ANALYSIS_BOUNDS
     sample = design.sample
     return _loglik(nu, alpha, beta, excited, gate, sample.time, sample.etype,
                    design.parent, design.prev_state, design.last_state, sample.offsets,
-                   start, end)
+                   start, end, n_decays)
 
 
 def log_likelihood(sample: EventSample, excited: int, gate: np.ndarray, nu: float,
@@ -170,61 +176,134 @@ def log_likelihood(sample: EventSample, excited: int, gate: np.ndarray, nu: floa
     return value, d_nu, d_alpha.reshape(alpha.shape), d_beta.reshape(beta.shape)
 
 
+def _scaled_search(objective, x0: np.ndarray, bounds: list, max_iterations: int):
+    """L-BFGS-B minimization of a function returning (value, gradient)."""
+    result = minimize(
+        objective, x0, jac=True, method="L-BFGS-B", bounds=bounds,
+        options={"maxiter": max_iterations, "maxfun": 2 * max_iterations,
+                 "ftol": config.FIT_TOLERANCE, "gtol": 1e-9, "maxcor": 100},
+    )
+    if not np.isfinite(result.fun):
+        raise FloatingPointError("non-finite likelihood")
+    return result
+
+
+def _maximize(design: _Design, excited: int, gate: np.ndarray, n_events: int,
+              start: tuple, max_nu: float, max_branching: float):
+    """Local maximum of ln L_H from ``start`` = (nu, branching ratios, decays).
+
+    The search variables are ln nu and, per parent channel, branching ratio alpha/beta
+    and ln beta, both multiplied by the square root of the relative parent count so that
+    rare and frequent parents are equally well conditioned.
+    Returns (nu, branching, beta, ln L_H, success).
+    """
+    scale = design.scale
+    n_kernels = len(scale)
+
+    def unpack(theta: np.ndarray) -> tuple[float, np.ndarray, np.ndarray]:
+        branching = theta[1:n_kernels + 1] / scale
+        beta = np.exp(theta[n_kernels + 1:] / scale)
+        return np.exp(theta[0]), branching, beta
+
+    def objective(theta: np.ndarray) -> tuple[float, np.ndarray]:
+        nu, branching, beta = unpack(theta)
+        value, d_nu, d_alpha, d_beta = _evaluate(
+            design, excited, gate, nu, branching * beta, beta
+        )
+        gradient = np.concatenate([
+            [d_nu * nu],
+            d_alpha * beta / scale,
+            (d_beta + d_alpha * branching) * beta / scale,
+        ])
+        return -value / n_events, -gradient / n_events
+
+    nu, branching, beta = start
+    x0 = np.concatenate([
+        [np.log(np.clip(nu, config.BASELINE_FLOOR, max_nu))],
+        np.clip(branching, 0.0, max_branching) * scale,
+        np.log(np.clip(beta, *config.DECAY_BOUNDS)) * scale,
+    ])
+    low, high = np.log(config.DECAY_BOUNDS)
+    bounds = (
+        [(np.log(config.BASELINE_FLOOR), np.log(max_nu))]
+        + [(0.0, max_branching * s) for s in scale]
+        + [(low * s, high * s) for s in scale]
+    )
+    result = _scaled_search(objective, x0, bounds, config.MAX_ITERATIONS)
+    nu, branching, beta = unpack(result.x)
+    return float(nu), branching, beta, -float(result.fun) * n_events, bool(result.success)
+
+
+def _convex_start(design: _Design, excited: int, gate: np.ndarray, n_events: int,
+                  max_nu: float, max_branching: float) -> tuple:
+    """Starting point from a sum of exponentials with fixed decays per parent channel.
+
+    With the decays held on ``config.START_DECAY_GRID`` the likelihood is concave in
+    (nu, alpha). Each channel then starts at its total branching ratio and at the decay
+    carrying the largest share of it.
+    """
+    grid = np.asarray(config.START_DECAY_GRID)
+    n_kernels, n_decays = len(design.scale), len(grid)
+    beta = np.tile(grid, n_kernels)
+    scale = np.repeat(design.scale, n_decays)
+
+    def objective(theta: np.ndarray) -> tuple[float, np.ndarray]:
+        nu, branching = np.exp(theta[0]), theta[1:] / scale
+        value, d_nu, d_alpha, _ = _evaluate(
+            design, excited, gate, nu, branching * beta, beta, n_decays
+        )
+        gradient = np.concatenate([[d_nu * nu], d_alpha * beta / scale])
+        return -value / n_events, -gradient / n_events
+
+    x0 = np.concatenate([
+        [np.log(max(config.INIT_BASELINE_SHARE * max_nu, config.BASELINE_FLOOR))],
+        config.INIT_BRANCHING / n_decays * scale,
+    ])
+    bounds = [(np.log(config.BASELINE_FLOOR), np.log(max_nu))]
+    bounds += [(0.0, max_branching * s) for s in scale]
+    result = _scaled_search(objective, x0, bounds, config.START_ITERATIONS)
+    branching = (result.x[1:] / scale).reshape(n_kernels, n_decays)
+    total = branching.sum(axis=1)
+    decay = np.where(total > 0, grid[branching.argmax(axis=1)], config.INIT_DECAY)
+    return np.exp(result.x[0]), total, decay
+
+
 def _fit_type(design: _Design, excited: int, gate: np.ndarray,
               min_excited_events: int, max_branching: float) -> tuple:
-    """Maximize ln L_H of one excited type with L-BFGS-B.
+    """Maximize ln L_H of one excited type; returns (nu, alpha, beta, ln L_H, success).
 
-    The search variables are (ln nu, branching ratio alpha/beta, ln beta). A type with
-    fewer than ``min_excited_events`` events has a constant intensity (alpha = 0).
+    The likelihood is not concave in the decays, so L-BFGS-B is started from each of
+    ``config.INIT_DECAYS`` and from ``_convex_start``, and the best solution is
+    restarted once. A type with fewer than ``min_excited_events`` events has a constant
+    intensity (alpha = 0).
     """
     sample = design.sample
-    start, end = ANALYSIS_BOUNDS
     keep = sample.in_window() & (sample.etype == excited)
     n_events = int(keep.sum())
     n_kernels = len(design.active)
     no_kernel = (np.zeros(n_kernels), np.full(n_kernels, config.INIT_DECAY))
     if n_events == 0:
         return (0.0, *no_kernel, 0.0, True)
+    # Event count minus the compensator of a unit intensity: the admissible time.
+    exposure = n_events - _evaluate(design, excited, gate, 1.0, *no_kernel)[1]
     if n_events < min_excited_events:
-        # Constant intensity: the MLE is the event count over the admissible time.
-        exposure = n_events - _evaluate(design, excited, gate, 1.0, *no_kernel)[1]
         nu = n_events / exposure
         return (nu, *no_kernel, n_events * np.log(nu) - n_events, True)
 
-    def objective(theta: np.ndarray) -> tuple[float, np.ndarray]:
-        nu = np.exp(theta[0])
-        branching = theta[1:n_kernels + 1]
-        beta = np.exp(theta[n_kernels + 1:])
-        value, d_nu, d_alpha, d_beta = _evaluate(
-            design, excited, gate, nu, branching * beta, beta
-        )
-        gradient = np.concatenate(
-            [[d_nu * nu], d_alpha * beta, (d_beta + d_alpha * branching) * beta]
-        )
-        return -value / n_events, -gradient / n_events
-
-    rate = n_events / (sample.n_days * (end - start))
-    initial = np.concatenate([
-        [np.log(config.INIT_BASELINE_SHARE * rate)],
-        np.full(n_kernels, config.INIT_BRANCHING),
-        np.full(n_kernels, np.log(config.INIT_DECAY)),
-    ])
-    bounds = (
-        [(np.log(config.BASELINE_FLOOR), None)]
-        + [(0.0, max_branching)] * n_kernels
-        + [tuple(np.log(config.DECAY_BOUNDS))] * n_kernels
-    )
-    result = minimize(
-        objective, initial, jac=True, method="L-BFGS-B", bounds=bounds,
-        options={"maxiter": config.MAX_ITERATIONS, "ftol": config.FIT_TOLERANCE,
-                 "gtol": 1e-7, "maxcor": 30},
-    )
-    if not np.isfinite(result.fun):
-        raise FloatingPointError(f"type {excited}: non-finite likelihood")
-    nu = float(np.exp(result.x[0]))
-    beta = np.exp(result.x[n_kernels + 1:])
-    alpha = result.x[1:n_kernels + 1] * beta
-    return nu, alpha, beta, -float(result.fun) * n_events, bool(result.success)
+    # At the optimum nu cannot exceed the event count over the admissible time.
+    max_nu = max(n_events / exposure, config.BASELINE_FLOOR)
+    arguments = (design, excited, gate, n_events)
+    starts = [
+        (config.INIT_BASELINE_SHARE * max_nu,
+         np.full(n_kernels, config.INIT_BRANCHING), np.full(n_kernels, decay))
+        for decay in config.INIT_DECAYS
+    ]
+    starts.append(_convex_start(*arguments, max_nu, max_branching))
+    solutions = [_maximize(*arguments, x, max_nu, max_branching) for x in starts]
+    best = max(solutions, key=lambda solution: solution[3])
+    restart = _maximize(*arguments, best[:3], max_nu, max_branching)
+    nu, branching, beta, value, success = max(best, restart, key=lambda x: x[3])
+    return (nu, branching * beta, beta, value, success)
 
 
 def fit_hawkes(
@@ -263,6 +342,34 @@ def fit_hawkes(
             beta[design.active, e] = beta_e
     shape = (N_TYPES, n_states, N_TYPES)
     return HawkesFit(nu, alpha.reshape(shape), beta.reshape(shape), loglik, converged)
+
+
+def realized_offspring(sample: EventSample, alpha: np.ndarray, beta: np.ndarray,
+                       gate: np.ndarray, by_arrival: bool = config.KERNEL_BY_ARRIVAL_STATE
+                       ) -> np.ndarray:
+    """Offspring per parent event that the kernels produce inside admissible time.
+
+    The entry [x, e', e] is alpha/beta of eq. (10) with the kernel integral replaced by
+    its integral over the observed periods with Phi_{e,X(t)} = 1, divided by the number
+    of parents of channel (e', x). The result has the layout of the branching matrices.
+    """
+    n_states = gate.shape[1]
+    design = _design(sample, n_states, 1, by_arrival)
+    keep = sample.in_window()
+    parents = np.bincount(design.parent[keep & (design.parent >= 0)],
+                          minlength=len(design.active))
+    flat_alpha = alpha.reshape(N_TYPES * n_states, N_TYPES)
+    flat_beta = beta.reshape(N_TYPES * n_states, N_TYPES)
+    offspring = np.zeros((N_TYPES * n_states, N_TYPES))
+    for excited in range(N_TYPES):
+        kernel = flat_alpha[design.active, excited]
+        # With no event of type -1 the alpha gradient is minus the unit compensator.
+        _, _, gradient, _ = _evaluate(
+            design, -1, np.ascontiguousarray(gate[excited], dtype=np.int64), 1.0,
+            kernel, np.ascontiguousarray(flat_beta[design.active, excited]),
+        )
+        offspring[design.active, excited] = -kernel * gradient / parents
+    return np.moveaxis(offspring.reshape(N_TYPES, n_states, N_TYPES), 1, 0)
 
 
 def poisson_rates(sample: EventSample) -> np.ndarray:

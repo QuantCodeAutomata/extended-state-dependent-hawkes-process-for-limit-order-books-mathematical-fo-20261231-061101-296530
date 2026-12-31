@@ -39,7 +39,7 @@ MIN_PARENT_EVENTS = 1
 MIN_EXCITED_EVENTS = 1
 # Alternative values of the two thresholds (applied jointly) for the sensitivity of
 # the spectral radii; not specified in the paper.
-MIN_EVENTS_SENSITIVITY = (30, 100, 300)
+MIN_EVENTS_SENSITIVITY = (100,)
 # A parent is marked by the book state under which it arrived (text of eq. 10 and the
 # zero ALS/ALB rows of K(1) in Figure 3); False marks it by the state it leaves behind
 # (literal reading of eq. 9).
@@ -53,8 +53,16 @@ MAX_BRANCHING_SENSITIVITY = (5.0, 500.0)
 DECAY_BOUNDS = (1e-2, 1e4)
 # Starting branching ratio of every kernel; not specified in the paper.
 INIT_BRANCHING = 0.02
-# Starting decay in 1/s; not specified in the paper.
+# Decay of kernels that are not estimated, in 1/s; not specified in the paper.
 INIT_DECAY = 10.0
+# Starting decays in 1/s of the restarts of the likelihood maximization; not specified
+# in the paper.
+INIT_DECAYS = (1.0, 10.0, 100.0)
+# Fixed decay grid in 1/s of the concave sum-of-exponentials fit that supplies one more
+# start; not specified in the paper.
+START_DECAY_GRID = (0.1, 1.0, 10.0, 100.0, 1000.0, 1e4)
+# L-BFGS-B iterations of that fit; not specified in the paper.
+START_ITERATIONS = 200
 # Starting baseline as a share of the empirical event rate; not specified in the paper.
 INIT_BASELINE_SHARE = 0.5
 # Smallest admissible baseline intensity in events per second (nu > 0).

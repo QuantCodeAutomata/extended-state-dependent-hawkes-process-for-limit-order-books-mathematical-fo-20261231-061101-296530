@@ -98,6 +98,36 @@ def test_price_impact_is_the_mean_mid_change():
     assert by_state[1, 0] == pytest.approx(-0.01)
 
 
+def test_realized_offspring_matches_brute_force(random_sample):
+    rng = np.random.default_rng(2)
+    alpha = rng.uniform(0.0, 0.3, (N, 2, N))
+    beta = rng.uniform(0.05, 2.0, (N, 2, N))
+    gate = np.ones((N, 2), dtype=np.int64)
+    gate[3] = (1, 0)
+    parent_type, state, excited = 5, 1, 3
+    start, end = events.ANALYSIS_BOUNDS
+    integral, parents = 0.0, 0
+    for day in range(random_sample.n_days):
+        lo, hi = random_sample.offsets[day], random_sample.offsets[day + 1]
+        time = random_sample.time[lo:hi]
+        edges = np.concatenate([[0.0], time, [end]])
+        states = np.concatenate([[random_sample.prev_state[lo]], random_sample.state[lo:hi]])
+        a, b = alpha[parent_type, state, excited], beta[parent_type, state, excited]
+        for n in range(len(time)):
+            if (random_sample.etype[lo + n], random_sample.prev_state[lo + n]) != (parent_type,
+                                                                                  state):
+                continue
+            parents += start <= time[n] < end
+            for i in range(len(edges) - 1):
+                left = max(edges[i], start, time[n])
+                right = min(edges[i + 1], end)
+                if right > left and gate[excited, states[i]]:
+                    integral += a / b * (np.exp(-b * (left - time[n]))
+                                         - np.exp(-b * (right - time[n])))
+    offspring = hawkes.realized_offspring(random_sample, alpha, beta, gate, by_arrival=True)
+    assert offspring[state, parent_type, excited] == pytest.approx(integral / parents, rel=1e-8)
+
+
 def test_fit_keeps_thin_channels_at_zero_and_gated_types_off(random_sample):
     gate = transition.gates(transition.kkt_transition(
         transition.transition_counts(random_sample)))

@@ -8,6 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from matplotlib.collections import LineCollection  # noqa: E402
 
 RESULTS_DIR = Path(__file__).resolve().parents[1] / "results"
 MODEL_STYLES = {
@@ -150,23 +151,38 @@ def plot_qq(panels: dict[str, dict[str, np.ndarray]], title: str, name: str,
 
 def plot_correlograms(correlation: np.ndarray, labels: list[str], title: str, name: str,
                       directory: Path = RESULTS_DIR) -> None:
-    """Grid of lag correlations, ``correlation[i, j, lag]``; rows lead, columns lag."""
-    size = len(labels)
-    lags = np.arange(correlation.shape[2])
-    figure, axes = plt.subplots(size, size, figsize=(0.75 * size, 0.75 * size),
-                                sharex=True, sharey=True, squeeze=False)
+    """Grid of lag correlations, ``correlation[i, j, lag]``; rows lead, columns lag.
+
+    All panels are drawn on one pair of axes, which stays fast for a 28 x 28 grid.
+    """
+    size, _, n_lags = correlation.shape
+    low, high = -0.2, 1.05
+    horizontal = 0.05 + 0.9 * np.arange(n_lags) / max(n_lags - 1, 1)
+
+    def height(value: np.ndarray | float, row: int) -> np.ndarray | float:
+        clipped = np.clip(value, low, high)
+        return size - 1 - row + 0.05 + 0.9 * (clipped - low) / (high - low)
+
+    figure, axis = plt.subplots(figsize=(1.5 + 0.7 * size, 1.5 + 0.7 * size))
+    zero_lines, curves, colors = [], [], []
     for i in range(size):
         for j in range(size):
-            axis = axes[i, j]
-            axis.plot(lags, correlation[i, j], color="red" if i == j else "black",
-                      linewidth=0.8)
-            axis.set_ylim(-0.2, 1.05)
-            axis.tick_params(labelsize=5)
-            if i == 0:
-                axis.set_title(labels[j], fontsize=7)
-            if j == 0:
-                axis.set_ylabel(labels[i], fontsize=7)
-    figure.suptitle(title, y=0.995)
-    figure.supxlabel("lag (residual index)")
-    figure.tight_layout()
+            zero_lines.append([(j + 0.05, height(0.0, i)), (j + 0.95, height(0.0, i))])
+            curves.append(np.column_stack([j + horizontal, height(correlation[i, j], i)]))
+            colors.append("red" if i == j else "black")
+    axis.add_collection(LineCollection(zero_lines, colors="0.75", linewidths=0.4))
+    axis.add_collection(LineCollection(curves, colors=colors, linewidths=0.8))
+    axis.set_xlim(0, size)
+    axis.set_ylim(0, size)
+    axis.set_xticks(np.arange(size) + 0.5, labels, rotation=90, fontsize=7)
+    axis.set_yticks(np.arange(size) + 0.5, labels[::-1], fontsize=7)
+    axis.xaxis.tick_top()
+    axis.set_xticks(np.arange(size + 1), minor=True)
+    axis.set_yticks(np.arange(size + 1), minor=True)
+    axis.grid(which="minor", color="0.6", linewidth=0.5)
+    axis.tick_params(which="both", length=0)
+    axis.set_xlabel(f"lagging stream; each cell: lag 0 to {n_lags - 1} (residual index) "
+                    f"against correlation {low} to {high}, grey line at zero")
+    axis.set_ylabel("leading stream")
+    axis.set_title(title)
     _save_figure(figure, name, directory)

@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src import config, events, models, reporting, spectral, transition
+from src import config, events, hawkes, models, reporting, spectral, transition
 from src.events import EVENT_TYPES, N_STATES, N_TYPES, STATE_LABELS, EventSample
 from src.models import Model
 
@@ -103,6 +103,18 @@ def radii(sample: EventSample, model: Model, gated: bool = False,
     ])
 
 
+def realized_radii(sample: EventSample, model: Model) -> np.ndarray:
+    """Radii of the offspring matrices realized inside admissible time."""
+    matrices = hawkes.realized_offspring(sample, model.alpha, model.beta, model.gate,
+                                         model.by_arrival)
+    occupancy = transition.state_occupancy(sample)
+    return np.array([
+        spectral.spectral_radius(matrices[0]),
+        spectral.spectral_radius(matrices[1]),
+        spectral.global_spectral_radius(matrices, occupancy),
+    ])
+
+
 def radius_table(sample: EventSample, model: Model,
                  paper: tuple[float, float, float]) -> pd.DataFrame:
     """Spectral radii of eq. (10) next to Table 1, plus alternative conventions."""
@@ -112,14 +124,16 @@ def radius_table(sample: EventSample, model: Model,
     primary = radii(sample, model)
     gated = radii(sample, model, gated=True)
     reduced = radii(sample, model, dropped=PRICE_IMPROVING)
-    rows = [(label, value, reported, reporting.verdict(value, reported), admissible, other)
-            for label, value, reported, admissible, other
-            in zip(RADIUS_LABELS, primary, paper, gated, reduced)]
+    realized = realized_radii(sample, model)
+    rows = [(label, value, reported, reporting.verdict(value, reported), *others)
+            for label, value, reported, *others
+            in zip(RADIUS_LABELS, primary, paper, gated, reduced, realized)]
     rows.append(("rho_global (event-weighted Pi)", event_weighted, paper[2],
-                 reporting.verdict(event_weighted, paper[2]), np.nan, np.nan))
+                 reporting.verdict(event_weighted, paper[2]), np.nan, np.nan, np.nan))
     return pd.DataFrame(rows, columns=["quantity", "value", "paper", "verdict",
                                        "value_admissible_offspring_only",
-                                       "value_without_ALS_ALB_offspring"])
+                                       "value_without_ALS_ALB_offspring",
+                                       "value_realized_in_admissible_time"])
 
 
 def sensitivity_table(sample: EventSample, base: Model, thresholds: tuple[int, ...],
@@ -136,10 +150,12 @@ def sensitivity_table(sample: EventSample, base: Model, thresholds: tuple[int, .
         primary = radii(sample, model)
         gated = radii(sample, model, gated=True)
         rows.append((threshold, bound, int(np.sum(model.alpha > 0)),
-                     int(np.sum(~model.converged)), *primary, *gated))
+                     int(np.sum(~model.converged)), *primary, *gated,
+                     *realized_radii(sample, model)))
     columns = ["min_events", "max_branching", "nonzero_kernels", "unconverged_types",
                "rho_1", "rho_2+", "rho_global",
-               "rho_1_admissible", "rho_2+_admissible", "rho_global_admissible"]
+               "rho_1_admissible", "rho_2+_admissible", "rho_global_admissible",
+               "rho_1_realized", "rho_2+_realized", "rho_global_realized"]
     return pd.DataFrame(rows, columns=columns)
 
 
