@@ -1,5 +1,5 @@
 quantity,value,paper,verdict,value_admissible_offspring_only,value_without_ALS_ALB_offspring,value_realized_in_admissible_time
 rho(1),0.761558,0.6212,partially reproduced,0.761558,0.761558,0.74326
-rho(2+),1.15735,0.8346,partially reproduced,1.15735,0.846516,1.08754
+rho(2+),1.15735,0.8346,not reproduced,1.15735,0.846516,1.08754
 rho_global,0.906974,0.6538,partially reproduced,0.756687,0.763285,0.740353
 rho_global (event-weighted Pi),0.809783,0.6538,partially reproduced,,,
