@@ -14,60 +14,60 @@ Real data,10,6.2194,1.2,not reproduced
 Real data,20,5.92445,0.7,not reproduced
 Real data,30,5.78099,0.6,not reproduced
 Real data,100,5.61383,0.6,not reproduced
-ExsdHawkes,0.0001,7.75752,4.5,not reproduced
-ExsdHawkes,0.001,8.07991,4.5,not reproduced
-ExsdHawkes,0.01,8.57786,4.5,not reproduced
-ExsdHawkes,0.02,8.5901,4.5,not reproduced
-ExsdHawkes,0.03,8.57916,4.5,not reproduced
-ExsdHawkes,0.1,8.64975,4.5,not reproduced
-ExsdHawkes,0.2,8.57536,4.5,not reproduced
-ExsdHawkes,0.3,8.49827,4.5,not reproduced
-ExsdHawkes,1,8.46903,4.5,not reproduced
-ExsdHawkes,2,8.39471,4,not reproduced
-ExsdHawkes,3,8.46285,3.8,not reproduced
-ExsdHawkes,10,8.3049,3,not reproduced
-ExsdHawkes,20,8.31788,2.5,not reproduced
-ExsdHawkes,30,8.30633,2.3,not reproduced
-ExsdHawkes,100,8.20707,2.2,not reproduced
-SD-Hawkes,0.0001,7.87052,1.3,not reproduced
-SD-Hawkes,0.001,8.31284,1.3,not reproduced
-SD-Hawkes,0.01,8.93336,1.3,not reproduced
-SD-Hawkes,0.02,8.98884,1.3,not reproduced
-SD-Hawkes,0.03,8.98319,1.3,not reproduced
-SD-Hawkes,0.1,8.89925,1.4,not reproduced
-SD-Hawkes,0.2,8.82709,1.4,not reproduced
-SD-Hawkes,0.3,8.83013,1.4,not reproduced
-SD-Hawkes,1,8.70116,1.4,not reproduced
-SD-Hawkes,2,8.73041,1.3,not reproduced
-SD-Hawkes,3,8.78977,1.2,not reproduced
-SD-Hawkes,10,8.86583,1.1,not reproduced
-SD-Hawkes,20,8.72709,1,not reproduced
-SD-Hawkes,30,8.68969,1,not reproduced
-SD-Hawkes,100,8.81483,1.2,not reproduced
-Constant Hawkes,0.02,8.48239,1.9,not reproduced
-Constant Hawkes,0.03,8.43745,1.9,not reproduced
-Constant Hawkes,0.1,8.39298,1.8,not reproduced
-Constant Hawkes,0.2,8.38958,1.8,not reproduced
-Constant Hawkes,0.3,8.37256,1.8,not reproduced
-Constant Hawkes,1,8.26919,1.8,not reproduced
-Constant Hawkes,2,8.15736,1.8,not reproduced
-Constant Hawkes,3,8.20735,1.8,not reproduced
-Constant Hawkes,10,8.34467,1.8,not reproduced
-Constant Hawkes,20,8.28969,1.8,not reproduced
-Constant Hawkes,30,8.30071,1.8,not reproduced
-Constant Hawkes,100,8.18235,1.8,not reproduced
-Poisson,0.0001,7.2156,3,not reproduced
-Poisson,0.001,7.2156,3,not reproduced
-Poisson,0.01,7.2156,3,not reproduced
-Poisson,0.02,7.2156,3,not reproduced
-Poisson,0.03,7.2156,3,not reproduced
-Poisson,0.1,7.2156,3,not reproduced
-Poisson,0.2,7.2156,3,not reproduced
-Poisson,0.3,7.2156,3,not reproduced
-Poisson,1,7.2156,3,not reproduced
-Poisson,2,7.19465,3,not reproduced
-Poisson,3,7.19076,3,not reproduced
-Poisson,10,7.17264,3,not reproduced
-Poisson,20,7.22749,3,not reproduced
-Poisson,30,7.22489,3,not reproduced
-Poisson,100,7.1301,3,not reproduced
+ExsdHawkes,0.0001,7.39057,4.5,not reproduced
+ExsdHawkes,0.001,7.73525,4.5,not reproduced
+ExsdHawkes,0.01,8.31426,4.5,not reproduced
+ExsdHawkes,0.02,8.3461,4.5,not reproduced
+ExsdHawkes,0.03,8.36515,4.5,not reproduced
+ExsdHawkes,0.1,8.32955,4.5,not reproduced
+ExsdHawkes,0.2,8.28781,4.5,not reproduced
+ExsdHawkes,0.3,8.24105,4.5,not reproduced
+ExsdHawkes,1,8.15098,4.5,not reproduced
+ExsdHawkes,2,8.12749,4,not reproduced
+ExsdHawkes,3,8.14121,3.8,not reproduced
+ExsdHawkes,10,8.21585,3,not reproduced
+ExsdHawkes,20,8.18082,2.5,not reproduced
+ExsdHawkes,30,8.23589,2.3,not reproduced
+ExsdHawkes,100,8.17969,2.2,not reproduced
+SD-Hawkes,0.0001,7.61535,1.3,not reproduced
+SD-Hawkes,0.001,7.95897,1.3,not reproduced
+SD-Hawkes,0.01,8.51378,1.3,not reproduced
+SD-Hawkes,0.02,8.57265,1.3,not reproduced
+SD-Hawkes,0.03,8.5759,1.3,not reproduced
+SD-Hawkes,0.1,8.55061,1.4,not reproduced
+SD-Hawkes,0.2,8.49806,1.4,not reproduced
+SD-Hawkes,0.3,8.45838,1.4,not reproduced
+SD-Hawkes,1,8.36722,1.4,not reproduced
+SD-Hawkes,2,8.37166,1.3,not reproduced
+SD-Hawkes,3,8.39294,1.2,not reproduced
+SD-Hawkes,10,8.45367,1.1,not reproduced
+SD-Hawkes,20,8.47065,1,not reproduced
+SD-Hawkes,30,8.46515,1,not reproduced
+SD-Hawkes,100,8.53596,1.2,not reproduced
+Constant Hawkes,0.02,8.43761,1.9,not reproduced
+Constant Hawkes,0.03,8.45913,1.9,not reproduced
+Constant Hawkes,0.1,8.41569,1.8,not reproduced
+Constant Hawkes,0.2,8.37554,1.8,not reproduced
+Constant Hawkes,0.3,8.33627,1.8,not reproduced
+Constant Hawkes,1,8.23563,1.8,not reproduced
+Constant Hawkes,2,8.22749,1.8,not reproduced
+Constant Hawkes,3,8.29234,1.8,not reproduced
+Constant Hawkes,10,8.44611,1.8,not reproduced
+Constant Hawkes,20,8.49101,1.8,not reproduced
+Constant Hawkes,30,8.54167,1.8,not reproduced
+Constant Hawkes,100,8.48823,1.8,not reproduced
+Poisson,0.0001,7.24092,3,not reproduced
+Poisson,0.001,7.24092,3,not reproduced
+Poisson,0.01,7.24092,3,not reproduced
+Poisson,0.02,7.24072,3,not reproduced
+Poisson,0.03,7.24092,3,not reproduced
+Poisson,0.1,7.24072,3,not reproduced
+Poisson,0.2,7.24045,3,not reproduced
+Poisson,0.3,7.23966,3,not reproduced
+Poisson,1,7.23952,3,not reproduced
+Poisson,2,7.2363,3,not reproduced
+Poisson,3,7.23474,3,not reproduced
+Poisson,10,7.23846,3,not reproduced
+Poisson,20,7.24399,3,not reproduced
+Poisson,30,7.25573,3,not reproduced
+Poisson,100,7.26309,3,not reproduced

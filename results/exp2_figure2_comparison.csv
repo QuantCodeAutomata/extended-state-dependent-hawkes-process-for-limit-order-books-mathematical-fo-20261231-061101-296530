@@ -5,9 +5,9 @@ Real data,0.01,7.54302,8,reproduced
 Real data,0.1,7.12978,7.5,reproduced
 Real data,1,6.47104,6.3,reproduced
 Real data,5,6.31642,5.8,reproduced
-ExsdHawkes mean - SD,0.0001,4.13306,7.2,partially reproduced
-ExsdHawkes mean,0.0001,7.75752,8,reproduced
-ExsdHawkes mean + SD,0.0001,11.382,8.8,partially reproduced
-ExsdHawkes mean - SD,100,3.54353,4.5,partially reproduced
-ExsdHawkes mean,100,8.20707,6.9,partially reproduced
-ExsdHawkes mean + SD,100,12.8706,8.4,not reproduced
+ExsdHawkes mean - SD,0.0001,6.98174,7.2,reproduced
+ExsdHawkes mean,0.0001,7.39057,8,reproduced
+ExsdHawkes mean + SD,0.0001,7.7994,8.8,partially reproduced
+ExsdHawkes mean - SD,100,7.57097,4.5,not reproduced
+ExsdHawkes mean,100,8.17969,6.9,partially reproduced
+ExsdHawkes mean + SD,100,8.78841,8.4,reproduced
