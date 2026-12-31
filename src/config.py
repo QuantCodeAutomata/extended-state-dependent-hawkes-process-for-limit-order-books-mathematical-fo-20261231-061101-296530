@@ -106,6 +106,16 @@ LJUNG_BOX_LAGS = 20
 # not specified in the paper.
 MIN_CORRELATION_PAIRS = 10
 
+# Absolute residual cross-correlation at positive lags up to which a panel counts as
+# flat (Section 4.4 reports values near zero); not specified in the paper.
+FLAT_CORRELATION = 0.1
+# Streams with at least this many residuals form the high-volume panels;
+# not specified in the paper.
+HIGH_VOLUME_RESIDUALS = 1000
+# Draws of independent Exp(1) streams that give the small-sample reference of the
+# cross-correlations; not specified in the paper.
+INDEPENDENT_DRAWS = 100
+
 # --- Values reported in the paper, used only for comparison ---
 # rho(1), rho(2+), rho_global of TSE 8306 (Table 1).
 PAPER_RADII_8306 = (0.8632, 1.2978, 0.8993)

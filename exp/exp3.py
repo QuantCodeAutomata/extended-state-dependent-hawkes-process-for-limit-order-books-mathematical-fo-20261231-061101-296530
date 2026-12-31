@@ -117,6 +117,26 @@ def self_correlation_table(correlation: np.ndarray, sizes: list[int]) -> pd.Data
                                        "paper_high", "inside_paper_range"])
 
 
+def flatness_claims(event_corr: pd.DataFrame) -> list[tuple[str, bool, str]]:
+    """Flatness of the event-wise cross-correlograms, by stream length."""
+    cross = event_corr[event_corr["panel"] == "cross"]
+    high = cross[(cross["n_first"] >= config.HIGH_VOLUME_RESIDUALS)
+                 & (cross["n_second"] >= config.HIGH_VOLUME_RESIDUALS)]
+    above = int((cross["max_abs_lag1_20"] > config.FLAT_CORRELATION).sum())
+    sizes = event_corr.drop_duplicates("first")["n_first"].tolist()
+    by_chance = residuals.independent_exceedances(sizes)
+    return [
+        (f"cross-correlations of high-volume streams are flat past lag 0 "
+         f"(max abs <= {config.FLAT_CORRELATION})",
+         bool(len(high) > 0 and high["max_abs_lag1_20"].max() <= config.FLAT_CORRELATION),
+         f"{len(high)} pairs; largest single lag {high['max_abs_lag1_20'].max():.3f}"),
+        (f"all cross-correlations are flat past lag 0 (max abs <= {config.FLAT_CORRELATION})",
+         above == 0,
+         f"{above} of {len(cross)} pairs above; independent streams of the same lengths "
+         f"give {by_chance:.0f}"),
+    ]
+
+
 def claim_table(events_table: pd.DataFrame, channels: pd.DataFrame, phantom: pd.DataFrame,
                 event_corr: pd.DataFrame, channel_network: np.ndarray) -> pd.DataFrame:
     """The qualitative statements of Sections 3.7 and 4.4 checked on the residuals."""
@@ -139,11 +159,7 @@ def claim_table(events_table: pd.DataFrame, channels: pd.DataFrame, phantom: pd.
     void = np.nan_to_num(channel_network[gated])
     rows.append(("aggressive channels at s=0 are identically zero at all lags",
                  bool(np.all(void == 0)), f"max abs {np.max(np.abs(void)):.3g}"))
-    cross = event_corr[event_corr["panel"] == "cross"]
-    rows.append(("event-wise cross-correlations are flat past lag 0 (mean abs <= 0.05)",
-                 bool(cross["mean_lag1_20"].abs().mean() <= 0.05),
-                 f"mean abs of panel means {cross['mean_lag1_20'].abs().mean():.3f}; "
-                 f"largest single lag {cross['max_abs_lag1_20'].max():.3f}"))
+    rows.extend(flatness_claims(event_corr))
     return pd.DataFrame(rows, columns=["claim", "holds", "evidence"])
 
 

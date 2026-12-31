@@ -132,7 +132,12 @@ channels at s=1 (at theoretical quantiles 1 to 4): ACS 0.3852, 0.7448, 1.949, 6.
 | ExsdHawkes assigns no mass to unobserved transitions | yes | 0 | reproduced |
 | SD-Hawkes assigns phantom mass to unobserved transitions | yes | 69.9732 | reproduced |
 | aggressive channels at s=0 are identically zero at all lags | yes | max abs 0 | reproduced |
-| event-wise cross-correlations are flat past lag 0 (mean abs <= 0.05) | yes | mean abs of panel means 0.035; largest single lag 0.898 | reproduced |
+| cross-correlations of high-volume streams are flat past lag 0 (max abs <= 0.1) | yes | 30 pairs; largest single lag 0.048 | reproduced |
+| all cross-correlations are flat past lag 0 (max abs <= 0.1) | no | 151 of 182 pairs above; independent streams of the same lengths give 149 | not reproduced |
+
+The second statement fails because of short residual streams: independent unit-exponential
+streams of the same lengths exceed the threshold about as often (Section 4.4 reports
+cross-correlations near zero).
 
 Self-correlation of the NMS and NMB residuals (Figure 7):
 
@@ -221,7 +226,9 @@ Figure 9:
 - **Ensemble.** The paper does not specify its size: 50 paths per model. A session is
   stopped as divergent above 20 times the mean observed event count.
 - **Residual correlograms.** Pearson correlation of residual sequences by event index, for
-  pairs of streams with at least 10 index pairs.
+  pairs of streams with at least 10 index pairs. The paper gives no threshold for a flat
+  panel: a largest absolute correlation over lags 1-20 of at most 0.1; high-volume streams
+  have at least 1000 residuals.
 
 ## Not reproduced
 

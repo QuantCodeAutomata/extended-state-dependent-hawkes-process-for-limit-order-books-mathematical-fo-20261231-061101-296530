@@ -174,3 +174,22 @@ def cross_correlogram(streams: list[np.ndarray], max_lag: int = config.MAX_LAG,
                 scale = np.sqrt(np.dot(a, a) * np.dot(b, b))
                 out[i, j, lag] = np.dot(a, b) / scale if scale > 0 else np.nan
     return out
+
+
+def independent_exceedances(sizes: list[int], threshold: float = config.FLAT_CORRELATION,
+                            draws: int = config.INDEPENDENT_DRAWS,
+                            seed: int = config.SEED) -> float:
+    """Mean number of stream pairs that look correlated although they are independent.
+
+    Draws independent Exp(1) streams of the given lengths and counts the ordered
+    off-diagonal pairs whose largest absolute correlation over the positive lags
+    exceeds ``threshold``.
+    """
+    rng = np.random.default_rng(seed)
+    off_diagonal = ~np.eye(len(sizes), dtype=bool)
+    counts = []
+    for _ in range(draws):
+        network = cross_correlogram([rng.exponential(size=n) for n in sizes])
+        largest = np.fmax.reduce(np.abs(network[:, :, 1:]), axis=2)
+        counts.append(int(((largest > threshold) & off_diagonal).sum()))
+    return float(np.mean(counts))

@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from src import events, hawkes, reporting, signature, spectral, transition
+from src import events, hawkes, reporting, residuals, signature, spectral, transition
 
 N = events.N_TYPES
 
@@ -177,3 +177,8 @@ def test_radius_verdict_requires_the_reported_side_of_one():
     assert reporting.radius_verdict(1.157, 0.8346) == "not reproduced"
     assert reporting.radius_verdict(0.82, 0.8632) == "reproduced"
     assert reporting.radius_verdict(0.907, 0.6538) == "partially reproduced"
+
+
+def test_independent_streams_exceed_flat_band_only_when_short() -> None:
+    assert residuals.independent_exceedances([5000, 5000], draws=5) == 0
+    assert residuals.independent_exceedances([25, 25, 25], draws=5) > 3

@@ -5,4 +5,5 @@ Poisson has the largest mean KS distance across event types,True,ExsdHawkes 0.17
 ExsdHawkes assigns no mass to unobserved transitions,True,0
 SD-Hawkes assigns phantom mass to unobserved transitions,True,69.9732
 aggressive channels at s=0 are identically zero at all lags,True,max abs 0
-event-wise cross-correlations are flat past lag 0 (mean abs <= 0.05),True,mean abs of panel means 0.035; largest single lag 0.898
+cross-correlations of high-volume streams are flat past lag 0 (max abs <= 0.1),True,30 pairs; largest single lag 0.048
+all cross-correlations are flat past lag 0 (max abs <= 0.1),False,151 of 182 pairs above; independent streams of the same lengths give 149
