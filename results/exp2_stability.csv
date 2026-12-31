@@ -1,5 +1,5 @@
 model,paths,diverged_paths,mean_events,max_events,empirical_mean_events
-ExsdHawkes,200,0,2224.93,3095,2313.45
-SD-Hawkes,200,0,2367.18,4387,2313.45
-Constant Hawkes,200,0,2158.09,3099,2313.45
+ExsdHawkes,200,0,2195.32,3328,2313.45
+SD-Hawkes,200,0,2204.33,3533,2313.45
+Constant Hawkes,200,0,2149.57,3053,2313.45
 Poisson,200,0,2172.07,2288,2313.45

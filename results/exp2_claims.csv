@@ -6,4 +6,4 @@ no divergent ExsdHawkes path,True,0 divergent
 SD-Hawkes diverges (explosive paths),False,0 divergent
 Constant Hawkes underestimates the market curve at every tau,False,0 of 22 intervals
 Poisson underestimates the market curve at every tau,False,9 of 22 intervals
-ExsdHawkes is the closest model to the market curve,False,ExsdHawkes 0.162; SD-Hawkes 0.307; Constant Hawkes 0.221; Poisson 0.083 (mean absolute log ratio)
+ExsdHawkes is the closest model to the market curve,False,ExsdHawkes 0.194; SD-Hawkes 0.230; Constant Hawkes 0.170; Poisson 0.083 (mean absolute log ratio)
