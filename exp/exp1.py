@@ -166,10 +166,13 @@ def marking_table(sample: EventSample, base: Model) -> pd.DataFrame:
     for model in (base, other):
         marking = "arrival state" if model.by_arrival else "resulting state"
         rows.append((marking, *radii(sample, model),
-                     *radii(sample, model, dropped=PRICE_IMPROVING)))
+                     *radii(sample, model, dropped=PRICE_IMPROVING),
+                     *branching_comparison(model)["value"]))
     columns = ["parent_marked_by", "rho_1", "rho_2+", "rho_global",
                "rho_1_without_ALS_ALB", "rho_2+_without_ALS_ALB",
                "rho_global_without_ALS_ALB"]
+    columns += [f"K({STATE_LABELS[x]}) {parent}->{excited}"
+                for x, parent, excited, _ in config.PAPER_BRANCHING]
     return pd.DataFrame(rows, columns=columns)
 
 

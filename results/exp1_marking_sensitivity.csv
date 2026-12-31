@@ -1,0 +1,3 @@
+parent_marked_by,rho_1,rho_2+,rho_global,rho_1_without_ALS_ALB,rho_2+_without_ALS_ALB,rho_global_without_ALS_ALB,K(x=1) AMS->NLS,K(x=1) AMB->NLB,K(x=2+) AMS->NCB,K(x=2+) MLS->NCB,K(x=2+) ACB->NLB,K(x=2+) NMB->NLB
+arrival state,0.820425,42.1897,0.820707,0.820425,1.31722,0.820501,2.12783,4.34538,0,0,0,0
+resulting state,41.685,1.55765,41.6772,0.812677,1.55765,0.812768,0,0,0.0574474,0,0.312684,0
