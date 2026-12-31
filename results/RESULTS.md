@@ -121,8 +121,8 @@ Number of tabulated QQ quantiles (at theoretical quantiles 1 to 4) by verdict:
 
 The unit-exponential hypothesis is not rejected at 5% (KS) for 3 of 14 ExsdHawkes event
 types; it is rejected for the high-volume types. The i.i.d. Exp(1) statement is therefore
-**not reproduced** as a whole. Upward deviation of the gated channels at s=1 (quantiles at
-1 to 4): ACS 0.3852, 0.7448, 1.949, 6.855; ACB 0.6526, 1.13, 3.832, 3.869.
+**not reproduced** as a whole. Empirical quantiles of the ACS and ACB
+channels at s=1 (at theoretical quantiles 1 to 4): ACS 0.3852, 0.7448, 1.949, 6.855; ACB 0.6526, 1.13, 3.832, 3.869.
 
 | paper statement | holds | evidence | verdict |
 |---|---|---|---|
@@ -195,8 +195,8 @@ Figure 9:
 - **Data.** The paper uses Nikkei NEEDS tick data with ten price levels of TSE 8306 and
   8411. This replication uses best quotes and trades of the US American depositary receipts
   `MUFG` and `MFG` from the Massive API (quotes and trades endpoints), a different market
-  with fewer events. Differences from the paper's numbers may come from this substitution;
-  it could not be isolated because the Tokyo data are proprietary.
+  with fewer events. Whether this causes the differences in the numbers could not be tested,
+  because the Tokyo data are proprietary.
 - **Session.** New York time: pre-sampling 09:30 to 09:45, estimation 09:45 to 11:45
   (the paper: 15 minutes after the Tokyo open, then two hours).
 - **Event reconstruction.** Only the best quotes are observed, so activity deeper in the
@@ -204,7 +204,9 @@ Figure 9:
   within 10 ms; removals are ordered before price improvements; a trade at the quote with no
   matching change is a non-aggressive market order. Event times are strictly increasing
   with a spacing of at least 100 microseconds.
-- **Kernel state mark.** A parent is marked by the state in which it arrived.
+- **Kernel state mark.** A parent is marked by the state in which it arrived, following the
+  text of eq. (10) and the zero ALS and ALB rows of K(1) in Figure 3. Eq. (9) read literally
+  marks the resulting state; that variant is in `exp1_marking_sensitivity.csv`.
 - **Estimation.** The paper does not specify the optimizer or the treatment of sparse
   kernels: L-BFGS-B per excited type with several starts, alpha/beta at most 50, beta
   between 0.01 and 10000 per second; parents or excited types with no event have no kernel.
