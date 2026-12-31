@@ -33,13 +33,13 @@ TIME_RESOLUTION_S = 1e-4
 # --- Hawkes estimation (Sections 3.3, 3.4) ---
 # Parent channels (type, state) with fewer events than this in the sample have
 # zero kernel; not specified in the paper.
-MIN_PARENT_EVENTS = 100
+MIN_PARENT_EVENTS = 1
 # Excited types with fewer events than this in the estimation window have a constant
 # intensity (alpha = 0); not specified in the paper.
-MIN_EXCITED_EVENTS = 100
+MIN_EXCITED_EVENTS = 1
 # Alternative values of the two thresholds (applied jointly) for the sensitivity of
 # the spectral radii; not specified in the paper.
-MIN_EVENTS_SENSITIVITY = (30, 300, 1000)
+MIN_EVENTS_SENSITIVITY = (30, 100, 300)
 # Bounds of the branching ratio alpha/beta of one kernel; not specified in the paper.
 BRANCHING_BOUNDS = (0.0, 50.0)
 # Bounds of the kernel decay beta in 1/s (memory from 100 microseconds to 100 s);
@@ -57,8 +57,12 @@ BASELINE_FLOOR = 1e-8
 MAX_ITERATIONS = 1000
 # Relative log-likelihood tolerance of L-BFGS-B; not specified in the paper.
 FIT_TOLERANCE = 1e-10
-# Worker processes used to fit excited event types in parallel.
+# Threads used to fit excited event types in parallel.
 FIT_WORKERS = 4
+
+# Pseudo-count added to every transition cell of the unconstrained SD-Hawkes, so that
+# every row sums to one and every cell is positive; not specified in the paper.
+SD_PSEUDO_COUNT = 1.0
 
 # --- Simulation and signature plot (Sections 3.4.3, 3.6, 4.1) ---
 # Sampling intervals tau in seconds (Figures 1, 2 and 9).
@@ -83,3 +87,6 @@ QQ_TABLE_POINTS = (1.0, 2.0, 3.0, 4.0)
 QQ_AXIS_LIMIT = 5.0
 # Lags of the Ljung-Box whiteness test; not specified in the paper.
 LJUNG_BOX_LAGS = 20
+# Fewest index pairs for which a residual cross-correlation is computed;
+# not specified in the paper.
+MIN_CORRELATION_PAIRS = 10
