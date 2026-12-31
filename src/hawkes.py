@@ -2,7 +2,7 @@
 
 For every excited type e the Hawkes sub-likelihood ln L_H separates into its own
 (nu_e, alpha_{.. e}, beta_{.. e}). A parent channel is the pair (type e', state x of
-the book after the parent event). Intensities follow the O(N) recursion of eq. (9),
+the book marking the parent event, see ``config.KERNEL_BY_ARRIVAL_STATE``). Intensities follow the O(N) recursion of eq. (9),
 restart at every session and accumulate from the pre-sampling start, while the
 likelihood is evaluated on the estimation window only.
 """
@@ -125,11 +125,18 @@ class _Design:
     prev_state: np.ndarray
 
 
-def _design(sample: EventSample, n_states: int, min_parent_events: int) -> _Design:
+def parent_states(sample: EventSample, n_states: int, by_arrival: bool) -> np.ndarray:
+    """State x marking every event as a parent; zeros for single-state models."""
+    states = sample.prev_state if by_arrival else sample.state
+    return states if n_states > 1 else np.zeros_like(states)
+
+
+def _design(sample: EventSample, n_states: int, min_parent_events: int,
+            by_arrival: bool) -> _Design:
     """Map events to parent channels; with one state the book state is ignored."""
     state = sample.state if n_states > 1 else np.zeros_like(sample.state)
     prev_state = sample.prev_state if n_states > 1 else np.zeros_like(sample.prev_state)
-    channel = sample.etype * n_states + state
+    channel = sample.etype * n_states + parent_states(sample, n_states, by_arrival)
     counts = np.bincount(channel, minlength=N_TYPES * n_states)
     active = np.flatnonzero(counts >= min_parent_events)
     column = np.full(N_TYPES * n_states, -1, dtype=np.int64)
@@ -154,7 +161,7 @@ def log_likelihood(sample: EventSample, excited: int, gate: np.ndarray, nu: floa
     Returns the value and the gradients in nu, alpha and beta.
     """
     n_states = alpha.shape[1]
-    design = _design(sample, n_states, 0)
+    design = _design(sample, n_states, 0, config.KERNEL_BY_ARRIVAL_STATE)
     value, d_nu, d_alpha, d_beta = _evaluate(
         design, excited, np.asarray(gate, dtype=np.int64), float(nu),
         np.ascontiguousarray(alpha, dtype=float).ravel(),
@@ -226,6 +233,7 @@ def fit_hawkes(
     min_parent_events: int = config.MIN_PARENT_EVENTS,
     min_excited_events: int = config.MIN_EXCITED_EVENTS,
     workers: int = config.FIT_WORKERS,
+    by_arrival: bool = config.KERNEL_BY_ARRIVAL_STATE,
 ) -> HawkesFit:
     """Fit (nu, alpha, beta) of every type under the gates Phi of shape (types, states).
 
@@ -235,7 +243,7 @@ def fit_hawkes(
     """
     gate = np.ascontiguousarray(gate, dtype=np.int64)
     n_states = gate.shape[1]
-    design = _design(sample, n_states, min_parent_events)
+    design = _design(sample, n_states, min_parent_events, by_arrival)
     nu = np.zeros(N_TYPES)
     alpha = np.zeros((N_TYPES * n_states, N_TYPES))
     beta = np.full((N_TYPES * n_states, N_TYPES), config.INIT_DECAY)

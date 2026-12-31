@@ -35,6 +35,7 @@ class Model:
     phi: np.ndarray
     impact: np.ndarray
     converged: np.ndarray
+    by_arrival: bool = config.KERNEL_BY_ARRIVAL_STATE
 
     @property
     def n_states(self) -> int:
@@ -51,6 +52,7 @@ def fit_model(
     sample: EventSample,
     min_parent_events: int = config.MIN_PARENT_EVENTS,
     min_excited_events: int = config.MIN_EXCITED_EVENTS,
+    by_arrival: bool = config.KERNEL_BY_ARRIVAL_STATE,
 ) -> Model:
     """Estimate one of ``MODEL_NAMES`` on ``sample``."""
     impact_by_state, impact_pooled = transition.price_impact(sample)
@@ -72,5 +74,5 @@ def fit_model(
     else:
         raise ValueError(f"unknown model {name!r}")
     fit = hawkes.fit_hawkes(sample, transition.gates(phi), min_parent_events,
-                            min_excited_events)
-    return Model(name, fit.nu, fit.alpha, fit.beta, phi, impact, fit.converged)
+                            min_excited_events, by_arrival=by_arrival)
+    return Model(name, fit.nu, fit.alpha, fit.beta, phi, impact, fit.converged, by_arrival)

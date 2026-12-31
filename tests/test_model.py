@@ -15,8 +15,10 @@ def brute_force_loglik(sample, excited, gate, nu, alpha, beta):
     for day in range(sample.n_days):
         lo, hi = sample.offsets[day], sample.offsets[day + 1]
         time = sample.time[lo:hi]
-        a = alpha[sample.etype[lo:hi], sample.state[lo:hi]]
-        b = beta[sample.etype[lo:hi], sample.state[lo:hi]]
+        # Parents are marked by the state under which they arrived.
+        marks = sample.prev_state[lo:hi]
+        a = alpha[sample.etype[lo:hi], marks]
+        b = beta[sample.etype[lo:hi], marks]
         for n in range(len(time)):
             if sample.etype[lo + n] == excited and start <= time[n] < end:
                 past = time < time[n]
@@ -102,7 +104,7 @@ def test_fit_keeps_thin_channels_at_zero_and_gated_types_off(random_sample):
     gate[2] = (1, 0)
     fit = hawkes.fit_hawkes(random_sample, gate, min_parent_events=20,
                             min_excited_events=20, workers=1)
-    counts = np.bincount(random_sample.etype * 2 + random_sample.state, minlength=2 * N)
+    counts = np.bincount(random_sample.etype * 2 + random_sample.prev_state, minlength=2 * N)
     thin = counts.reshape(N, 2) < 20
     assert np.all(fit.alpha[thin] == 0)
     assert np.all(fit.nu >= 0) and np.all(fit.alpha >= 0) and np.all(fit.beta > 0)

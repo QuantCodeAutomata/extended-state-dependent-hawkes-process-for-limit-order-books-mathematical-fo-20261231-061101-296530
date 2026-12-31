@@ -40,6 +40,10 @@ MIN_EXCITED_EVENTS = 1
 # Alternative values of the two thresholds (applied jointly) for the sensitivity of
 # the spectral radii; not specified in the paper.
 MIN_EVENTS_SENSITIVITY = (30, 100, 300)
+# A parent is marked by the book state under which it arrived (text of eq. 10 and the
+# zero ALS/ALB rows of K(1) in Figure 3); False marks it by the state it leaves behind
+# (literal reading of eq. 9).
+KERNEL_BY_ARRIVAL_STATE = True
 # Bounds of the branching ratio alpha/beta of one kernel; not specified in the paper.
 BRANCHING_BOUNDS = (0.0, 50.0)
 # Bounds of the kernel decay beta in 1/s (memory from 100 microseconds to 100 s);
@@ -90,3 +94,71 @@ LJUNG_BOX_LAGS = 20
 # Fewest index pairs for which a residual cross-correlation is computed;
 # not specified in the paper.
 MIN_CORRELATION_PAIRS = 10
+
+# --- Values reported in the paper, used only for comparison ---
+# rho(1), rho(2+), rho_global of TSE 8306 (Table 1).
+PAPER_RADII_8306 = (0.8632, 1.2978, 0.8993)
+# rho(1), rho(2+), rho_global of TSE 8411 (Table 1).
+PAPER_RADII_8411 = (0.6212, 0.8346, 0.6538)
+# Percent probability of moving to x=1 from x=1, in event-type order (Figure 4).
+PAPER_PHI_X1_TO_1 = (100, 100, 100, 100, 100, 100, 0, 0, 0, 0, 0, 0, 99, 99)
+# Percent probability of moving to x=1 from x=2+, in event-type order (Figure 4).
+PAPER_PHI_X2_TO_1 = (0, 0, 0, 0, 0, 0, 0, 0, 97, 97, 0, 0, 98, 98)
+# Highlighted branching ratios: (state index, parent, excited, value) (Figure 3).
+PAPER_BRANCHING = (
+    (0, "AMS", "NLS", 4.60), (0, "AMB", "NLB", 4.88), (1, "AMS", "NCB", 3.65),
+    (1, "MLS", "NCB", 4.88), (1, "ACB", "NLB", 2.95), (1, "NMB", "NLB", 2.42),
+)
+# Sampling intervals of the model comparison table (Figure 1), seconds.
+PAPER_FIG1_TAUS = (
+    1e-4, 1e-3, 1e-2, 2e-2, 3e-2, 1e-1, 2e-1, 3e-1, 1.0, 2.0, 3.0, 10.0, 20.0, 30.0, 100.0,
+)
+# Realized volatility in units of 1e-9 at PAPER_FIG1_TAUS; 0 marks a blank cell (Figure 1).
+PAPER_FIG1_REAL = (4.5, 4.5, 4.5, 4.5, 4.5, 4.0, 3.5, 3.0, 2.5, 1.8, 1.5, 1.2, 0.7, 0.6, 0.6)
+PAPER_FIG1_EXSD = (4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.0, 3.8, 3.0, 2.5, 2.3, 2.2)
+PAPER_FIG1_SD = (1.3, 1.3, 1.3, 1.3, 1.3, 1.4, 1.4, 1.4, 1.4, 1.3, 1.2, 1.1, 1.0, 1.0, 1.2)
+PAPER_FIG1_CONSTANT = (0, 0, 0, 1.9, 1.9, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8)
+PAPER_FIG1_POISSON = (3.0,) * 15
+# (tau in seconds, realized volatility in 1e-9) of TSE 8306 market data (Figure 2).
+PAPER_FIG2_REAL = ((1e-4, 8.1), (1e-3, 8.1), (1e-2, 8.0), (1e-1, 7.5), (1.0, 6.3), (5.0, 5.8))
+# (tau, mean - SD, mean, mean + SD) of the ExsdHawkes ensemble in 1e-9 (Figure 2).
+PAPER_FIG2_BAND = ((1e-4, 7.2, 8.0, 8.8), (100.0, 4.5, 6.9, 8.4))
+# (tau, realized volatility in 1e-9) of TSE 8411 market data (Figure 9).
+PAPER_FIG9_REAL = (
+    (1e-4, 9.9), (5e-3, 9.3), (1e-2, 9.0), (3e-2, 8.2), (1e-1, 8.6), (2e-1, 8.1), (5e-1, 6.3),
+    (1.0, 7.6), (2.0, 6.9), (5.0, 6.3), (10.0, 5.6), (30.0, 5.1), (100.0, 5.2),
+)
+# (tau, ExsdHawkes ensemble mean in 1e-9) for TSE 8411 (Figure 9).
+PAPER_FIG9_MEAN = ((1e-4, 8.8), (100.0, 7.0))
+# Empirical residual quantiles at QQ_TABLE_POINTS per event type (Figure 5),
+# rows in event-type order.
+PAPER_QQ_EXSD = (
+    (0.8, 2.0, 3.4, 4.6), (0.3, 0.8, 1.4, 2.2), (0.8, 2.0, 3.4, 4.6), (0.3, 0.8, 1.4, 2.2),
+    (0.8, 1.8, 3.0, 4.2), (0.3, 0.8, 1.4, 2.2), (0.8, 1.8, 3.0, 4.2), (0.3, 0.8, 1.4, 2.2),
+    (0.8, 1.8, 2.8, 3.8), (0.8, 1.8, 2.8, 3.8), (0.8, 1.8, 3.0, 4.2), (0.8, 1.8, 2.8, 3.8),
+    (0.8, 1.8, 2.8, 3.8), (0.8, 1.8, 2.8, 4.0),
+)
+PAPER_QQ_CONSTANT = (
+    (0.4, 1.2, 2.0, 2.7), (0.2, 0.6, 1.2, 2.0), (0.4, 1.8, 2.4, 3.4), (0.2, 0.6, 1.2, 2.0),
+    (0.4, 1.4, 2.4, 3.2), (0.2, 0.6, 1.2, 2.0), (0.4, 1.4, 2.4, 3.2), (0.2, 0.6, 1.2, 2.0),
+    (0.4, 1.2, 1.8, 2.4), (0.4, 1.2, 1.8, 2.4), (0.4, 1.4, 2.4, 3.2), (0.4, 1.2, 2.4, 3.2),
+    (0.4, 1.4, 2.4, 3.2), (0.4, 1.4, 2.4, 3.6),
+)
+PAPER_QQ_POISSON = (
+    (0.8, 2.0, 3.4, 5.0), (0.4, 1.4, 2.4, 3.6), (0.8, 2.0, 3.4, 4.6), (0.4, 1.4, 2.4, 3.6),
+    (0.8, 1.8, 3.0, 4.2), (0.4, 1.4, 2.4, 3.6), (0.8, 1.8, 3.0, 4.2), (0.4, 1.4, 2.4, 3.6),
+    (0.8, 1.8, 2.8, 3.8), (0.8, 1.8, 2.8, 3.8), (0.8, 1.8, 3.0, 4.2), (0.8, 1.8, 2.8, 3.8),
+    (0.8, 1.8, 3.0, 4.0), (0.8, 1.8, 2.8, 4.0),
+)
+# ExsdHawkes total-residual quantiles at QQ_TABLE_POINTS:
+# (type, state index, quantiles) (Figure 6a). Aggressive types are tabulated as zero.
+PAPER_QQ_CHANNELS = (
+    ("NMS", 0, (1.0, 2.0, 3.0, 4.0)), ("NMS", 1, (1.0, 3.0, 5.0, 9.0)),
+    ("NMB", 0, (0.8, 1.6, 2.4, 3.2)), ("NMB", 1, (0.8, 1.6, 2.4, 3.2)),
+    ("NLS", 0, (1.0, 2.0, 3.0, 4.0)), ("NLS", 1, (1.0, 2.0, 3.0, 5.0)),
+    ("NLB", 0, (1.0, 2.0, 3.0, 4.0)), ("NLB", 1, (1.0, 2.0, 3.0, 4.0)),
+    ("AMS", 0, (0.0, 0.0, 0.0, 0.0)), ("AMS", 1, (0.0, 0.0, 0.0, 0.0)),
+    ("ACS", 1, (0.0, 0.0, 0.0, 0.0)), ("MLS", 1, (0.0, 0.0, 0.0, 0.0)),
+)
+# Self-correlation range of the NMS/NMB residuals at positive lags (Figure 7, Section 4.4.1).
+PAPER_SELF_CORRELATION_RANGE = (0.06, 0.17)

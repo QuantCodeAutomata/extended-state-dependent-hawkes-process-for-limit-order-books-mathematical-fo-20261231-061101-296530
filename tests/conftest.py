@@ -31,12 +31,22 @@ def random_sample() -> events.EventSample:
     return events.stack_sessions([make_day(rng, 300), make_day(rng, 250)])
 
 
-@pytest.fixture(scope="session")
-def market_sessions(request: pytest.FixtureRequest) -> list[events.DayEvents]:
-    """Five sessions of the MUFG ADR, cached between test runs."""
+def _slice(request: pytest.FixtureRequest, ticker: str) -> list[events.DayEvents]:
     if not has_credentials():
         pytest.skip("MASSIVE_API_KEY is not set")
     cache = request.config.cache.mkdir("lob_slice")
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr("data.data_loader.CACHE_DIR", cache)
-        return events.load_sessions(config.TICKER_8306, SLICE_DAYS)
+        return events.load_sessions(ticker, SLICE_DAYS)
+
+
+@pytest.fixture(scope="session")
+def market_sessions(request: pytest.FixtureRequest) -> list[events.DayEvents]:
+    """Five sessions of the MUFG ADR, cached between test runs."""
+    return _slice(request, config.TICKER_8306)
+
+
+@pytest.fixture(scope="session")
+def mizuho_sessions(request: pytest.FixtureRequest) -> list[events.DayEvents]:
+    """Five sessions of the Mizuho ADR, cached between test runs."""
+    return _slice(request, config.TICKER_8411)
