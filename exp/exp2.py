@@ -113,6 +113,7 @@ def run(sessions: list[DayEvents], n_paths: int = config.N_PATHS,
         "exp2_figure1_comparison": figure1_comparison(table),
         "exp2_figure2_comparison": figure2_comparison(table),
         "exp2_claims": claim_table(table, stability),
+        "exp2_mid_moves": signature.move_table(sessions, ensembles),
     }
     for name, frame in tables.items():
         reporting.save_table(frame, name, directory)

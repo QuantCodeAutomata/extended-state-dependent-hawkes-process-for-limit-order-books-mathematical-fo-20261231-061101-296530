@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from src import events, hawkes, spectral, transition
+from src import events, hawkes, reporting, signature, spectral, transition
 
 N = events.N_TYPES
 
@@ -162,3 +162,18 @@ def test_branching_matrices_and_radii():
         spectral.global_spectral_radius(matrices, np.array([0.5, 0.6]))
     with pytest.raises(ValueError):
         spectral.branching_matrices(alpha, np.zeros_like(beta))
+
+
+def test_move_statistics_distinguishes_reversal_from_continuation():
+    time = np.arange(1.0, 6.0)
+    alternating = np.array([0.01, -0.01, 0.01, 0.0, -0.01])
+    assert signature.move_statistics(time, alternating, 0.0, 10.0).tolist() == [-3, 3, 4]
+    assert signature.move_statistics(time, np.abs(alternating), 0.0, 10.0).tolist() == [3, 3, 4]
+    assert signature.move_statistics(time, alternating, 5.0, 10.0).tolist() == [0, 0, 1]
+
+
+def test_radius_verdict_requires_the_reported_side_of_one():
+    assert reporting.verdict(1.157, 0.8346) == "partially reproduced"
+    assert reporting.radius_verdict(1.157, 0.8346) == "not reproduced"
+    assert reporting.radius_verdict(0.82, 0.8632) == "reproduced"
+    assert reporting.radius_verdict(0.907, 0.6538) == "partially reproduced"

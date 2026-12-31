@@ -21,13 +21,39 @@ class Ensemble:
     """Simulated replications of the sample.
 
     ``curves`` (paths, taus) holds each path's signature averaged over its sessions,
-    ``events_per_session`` has shape (paths, sessions) and ``diverged`` (paths,) marks
-    paths with at least one session that was cut.
+    ``events_per_session`` has shape (paths, sessions), ``diverged`` (paths,) marks
+    paths with at least one session that was cut and ``moves`` (3,) sums the
+    ``move_statistics`` of all simulated sessions.
     """
 
     curves: np.ndarray
     events_per_session: np.ndarray
     diverged: np.ndarray
+    moves: np.ndarray
+
+
+def move_statistics(time: np.ndarray, change: np.ndarray, start: float,
+                    end: float) -> np.ndarray:
+    """Mid-price moves inside ``[start, end)``.
+
+    Returns the sum of sign products of consecutive moves (negative for reversals), the
+    number of consecutive pairs and the number of moves.
+    """
+    signs = np.sign(change[(time >= start) & (time < end) & (change != 0)])
+    return np.array([np.sum(signs[1:] * signs[:-1]), max(len(signs) - 1, 0), len(signs)])
+
+
+def move_table(sessions: list[DayEvents], ensembles: dict[str, "Ensemble"]) -> pd.DataFrame:
+    """Mean sign product of consecutive mid moves and moves per session by source."""
+    observed = sum(
+        move_statistics(s.quote_time[1:], np.diff(s.quote_mid), *ANALYSIS_BOUNDS)
+        for s in sessions
+    )
+    totals = {"Real data": (observed, len(sessions))}
+    totals.update({name: (e.moves, e.events_per_session.size) for name, e in ensembles.items()})
+    rows = [(name, total[0] / total[1] if total[1] else np.nan, total[2] / count)
+            for name, (total, count) in totals.items()]
+    return pd.DataFrame(rows, columns=["source", "mean_sign_product", "mid_moves_per_session"])
 
 
 def realized_volatility(time: np.ndarray, change: np.ndarray, open_mid: float,
@@ -95,6 +121,7 @@ def simulated_signature(
     curves = np.full((n_paths, len(taus)), np.nan)
     events_per_session = np.zeros((n_paths, len(sessions)), dtype=np.int64)
     diverged = np.zeros(n_paths, dtype=bool)
+    moves = np.zeros(3)
     for i in range(n_paths):
         by_session = np.full((len(sessions), len(taus)), np.nan)
         for d in range(len(sessions)):
@@ -106,8 +133,9 @@ def simulated_signature(
             if stop > start:
                 by_session[d] = realized_volatility(path.time, path.dmid, mids[d], taus,
                                                     start, stop)
+                moves += move_statistics(path.time, path.dmid, start, stop)
         curves[i] = np.nanmean(by_session, axis=0)
-    return Ensemble(curves, events_per_session, diverged)
+    return Ensemble(curves, events_per_session, diverged, moves)
 
 
 def signature_table(empirical: np.ndarray, ensembles: dict[str, Ensemble],

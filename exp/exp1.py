@@ -125,11 +125,11 @@ def radius_table(sample: EventSample, model: Model,
     gated = radii(sample, model, gated=True)
     reduced = radii(sample, model, dropped=PRICE_IMPROVING)
     realized = realized_radii(sample, model)
-    rows = [(label, value, reported, reporting.verdict(value, reported), *others)
+    rows = [(label, value, reported, reporting.radius_verdict(value, reported), *others)
             for label, value, reported, *others
             in zip(RADIUS_LABELS, primary, paper, gated, reduced, realized)]
     rows.append(("rho_global (event-weighted Pi)", event_weighted, paper[2],
-                 reporting.verdict(event_weighted, paper[2]), np.nan, np.nan, np.nan))
+                 reporting.radius_verdict(event_weighted, paper[2]), np.nan, np.nan, np.nan))
     return pd.DataFrame(rows, columns=["quantity", "value", "paper", "verdict",
                                        "value_admissible_offspring_only",
                                        "value_without_ALS_ALB_offspring",

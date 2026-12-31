@@ -50,6 +50,13 @@ def verdict(value: float, paper: float, rounding: float = 0.0) -> str:
     return "reproduced" if difference <= 0.1 else "partially reproduced"
 
 
+def radius_verdict(value: float, paper: float) -> str:
+    """``verdict`` of a spectral radius, whose side of one is the reported result."""
+    if (value < 1) != (paper < 1):
+        return "not reproduced"
+    return verdict(value, paper)
+
+
 def plot_heatmaps(matrices: list[np.ndarray], titles: list[str], labels: list[str],
                   name: str, *, vmax: float | None = None, colorbar: str = "value",
                   annotate: bool = True, directory: Path = RESULTS_DIR) -> None:
