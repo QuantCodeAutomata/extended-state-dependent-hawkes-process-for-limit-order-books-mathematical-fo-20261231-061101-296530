@@ -1,0 +1,7 @@
+state,parent,excited,value,paper,verdict
+x=1,AMS,NLS,2.11608,4.6,not reproduced
+x=1,AMB,NLB,5.06314,4.88,reproduced
+x=2+,AMS,NCB,0.02,3.65,not reproduced
+x=2+,MLS,NCB,0.02,4.88,not reproduced
+x=2+,ACB,NLB,0.02,2.95,not reproduced
+x=2+,NMB,NLB,0,2.42,not reproduced

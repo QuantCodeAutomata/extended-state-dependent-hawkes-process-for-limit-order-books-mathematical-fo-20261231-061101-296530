@@ -1,0 +1,11 @@
+check,parent_count,value,paper
+ALS gate at x=1 (price-improving order),0,0,0
+ALB gate at x=1 (price-improving order),0,0,0
+P(AMS: x=1 -> x=2+),28,1,1
+P(AMB: x=1 -> x=2+),27,1,1
+P(ACS: x=1 -> x=2+),39,1,1
+P(ACB: x=1 -> x=2+),19,1,1
+P(ALS: x=2+ -> x=1),48,1,0.97
+P(ALB: x=2+ -> x=1),65,1,0.97
+P(MLS: x=2+ -> x=1),0,0,0.98
+P(MLB: x=2+ -> x=1),0,0,0.98

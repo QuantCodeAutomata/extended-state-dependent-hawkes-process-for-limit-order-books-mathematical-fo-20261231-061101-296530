@@ -1,0 +1,9 @@
+claim,holds,evidence
+market curve inside the ExsdHawkes mean +/- SD band at every tau,True,22 of 22 intervals
+market curve flat (within 10%) for tau <= 0.01 s,True,range/mean 0.060
+market curve decays from tau = 0.01 s to tau = 100 s,True,ratio 0.744
+no divergent ExsdHawkes path,True,0 divergent
+SD-Hawkes diverges (explosive paths),False,0 divergent
+Constant Hawkes underestimates the market curve at every tau,False,0 of 22 intervals
+Poisson underestimates the market curve at every tau,False,9 of 22 intervals
+ExsdHawkes is the closest model to the market curve,False,ExsdHawkes 0.162; SD-Hawkes 0.307; Constant Hawkes 0.221; Poisson 0.083 (mean absolute log ratio)

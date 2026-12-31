@@ -1,0 +1,13 @@
+curve,tau_s,value_1e-9,paper_1e-9,verdict
+Real data,0.0001,7.16774,8.1,partially reproduced
+Real data,0.001,7.6147,8.1,reproduced
+Real data,0.01,7.54302,8,reproduced
+Real data,0.1,7.12978,7.5,reproduced
+Real data,1,6.47104,6.3,reproduced
+Real data,5,6.31642,5.8,reproduced
+ExsdHawkes mean - SD,0.0001,4.43399,7.2,partially reproduced
+ExsdHawkes mean,0.0001,7.60729,8,reproduced
+ExsdHawkes mean + SD,0.0001,10.7806,8.8,partially reproduced
+ExsdHawkes mean - SD,100,3.5296,4.5,partially reproduced
+ExsdHawkes mean,100,8.04134,6.9,partially reproduced
+ExsdHawkes mean + SD,100,12.5531,8.4,partially reproduced

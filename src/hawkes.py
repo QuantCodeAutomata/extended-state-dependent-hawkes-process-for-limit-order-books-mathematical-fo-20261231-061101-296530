@@ -171,7 +171,7 @@ def log_likelihood(sample: EventSample, excited: int, gate: np.ndarray, nu: floa
 
 
 def _fit_type(design: _Design, excited: int, gate: np.ndarray,
-              min_excited_events: int) -> tuple:
+              min_excited_events: int, max_branching: float) -> tuple:
     """Maximize ln L_H of one excited type with L-BFGS-B.
 
     The search variables are (ln nu, branching ratio alpha/beta, ln beta). A type with
@@ -211,7 +211,7 @@ def _fit_type(design: _Design, excited: int, gate: np.ndarray,
     ])
     bounds = (
         [(np.log(config.BASELINE_FLOOR), None)]
-        + [config.BRANCHING_BOUNDS] * n_kernels
+        + [(0.0, max_branching)] * n_kernels
         + [tuple(np.log(config.DECAY_BOUNDS))] * n_kernels
     )
     result = minimize(
@@ -234,12 +234,14 @@ def fit_hawkes(
     min_excited_events: int = config.MIN_EXCITED_EVENTS,
     workers: int = config.FIT_WORKERS,
     by_arrival: bool = config.KERNEL_BY_ARRIVAL_STATE,
+    max_branching: float = config.MAX_BRANCHING,
 ) -> HawkesFit:
     """Fit (nu, alpha, beta) of every type under the gates Phi of shape (types, states).
 
     A gate matrix with one column gives the state-independent (constant) Hawkes model.
     A kernel is estimated only if its parent channel has ``min_parent_events`` events
     and its excited type ``min_excited_events`` events; otherwise alpha = 0.
+    ``max_branching`` bounds every ratio alpha/beta from above.
     """
     gate = np.ascontiguousarray(gate, dtype=np.int64)
     n_states = gate.shape[1]
@@ -251,7 +253,8 @@ def fit_hawkes(
     converged = np.zeros(N_TYPES, dtype=bool)
     with ThreadPoolExecutor(workers) as pool:
         results = pool.map(
-            lambda e: _fit_type(design, e, gate[e].copy(), min_excited_events),
+            lambda e: _fit_type(design, e, gate[e].copy(), min_excited_events,
+                                max_branching),
             range(N_TYPES),
         )
         for e, (nu_e, alpha_e, beta_e, value, success) in enumerate(results):

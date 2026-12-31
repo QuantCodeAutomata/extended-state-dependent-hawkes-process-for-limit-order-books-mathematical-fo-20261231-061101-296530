@@ -14,7 +14,7 @@ pytestmark = pytest.mark.market_data
 
 def test_exp1_respects_the_book_geometry(market_sessions, tmp_path: Path) -> None:
     sample = events.stack_sessions(market_sessions)
-    tables = exp1.run(sample, config.TICKER_8306, SLICE_DAYS, thresholds=(100,),
+    tables = exp1.run(sample, config.TICKER_8306, SLICE_DAYS, thresholds=(100,), bounds=(5.0,),
                       directory=tmp_path)
     phi = tables["exp1_transition_probabilities"]
     observed = phi.groupby(["event", "state"])[["count", "phi"]].sum()
@@ -53,7 +53,7 @@ def test_exp3_gated_channels_are_void(market_sessions, tmp_path: Path) -> None:
 
 def test_exp4_runs_the_pipeline_on_mizuho(mizuho_sessions, tmp_path: Path) -> None:
     tables = exp4.run(mizuho_sessions, config.TICKER_8411, SLICE_DAYS, n_paths=4,
-                      thresholds=(100,), directory=tmp_path)
+                      thresholds=(100,), bounds=(), directory=tmp_path)
     assert np.all(tables["exp4_signature"]["Real data mean"] > 0)
     assert len(tables["exp4_stability"]) == 1
     assert (tmp_path / "exp4_signature.png").exists()

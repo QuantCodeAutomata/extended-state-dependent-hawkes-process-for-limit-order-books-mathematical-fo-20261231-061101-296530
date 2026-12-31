@@ -14,6 +14,7 @@ from src.events import EVENT_TYPES, N_STATES, N_TYPES, STATE_LABELS, EventSample
 from src.models import Model
 
 RADIUS_LABELS = ("rho(1)", "rho(2+)", "rho_global")
+PRICE_IMPROVING = ("ALS", "ALB")
 
 
 def sample_summary(sample: EventSample, ticker: str, days: list[str]) -> pd.DataFrame:
@@ -82,15 +83,18 @@ def boundary_checks(sample: EventSample, model: Model) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["check", "parent_count", "value", "paper"])
 
 
-def radii(sample: EventSample, model: Model, gated: bool = False) -> np.ndarray:
+def radii(sample: EventSample, model: Model, gated: bool = False,
+          dropped: tuple[str, ...] = ()) -> np.ndarray:
     """rho(1), rho(2+) and rho_global with time-weighted Pi(x).
 
     ``gated`` zeroes the columns of excited types with Phi_{e,x} = 0, which cannot be
-    born while the book stays in state x.
+    born while the book stays in state x. ``dropped`` zeroes the columns of the named
+    excited types in every state.
     """
     matrices = spectral.branching_matrices(model.alpha, model.beta)
     if gated:
         matrices = matrices * model.gate.T[:, None, :]
+    matrices[:, :, [events.TYPE_INDEX[name] for name in dropped]] = 0.0
     occupancy = transition.state_occupancy(sample)
     return np.array([
         spectral.spectral_radius(matrices[0]),
@@ -107,26 +111,33 @@ def radius_table(sample: EventSample, model: Model,
                                                      transition.event_occupancy(sample))
     primary = radii(sample, model)
     gated = radii(sample, model, gated=True)
-    rows = [(label, value, reported, reporting.verdict(value, reported), other)
-            for label, value, reported, other in zip(RADIUS_LABELS, primary, paper, gated)]
+    reduced = radii(sample, model, dropped=PRICE_IMPROVING)
+    rows = [(label, value, reported, reporting.verdict(value, reported), admissible, other)
+            for label, value, reported, admissible, other
+            in zip(RADIUS_LABELS, primary, paper, gated, reduced)]
     rows.append(("rho_global (event-weighted Pi)", event_weighted, paper[2],
-                 reporting.verdict(event_weighted, paper[2]), np.nan))
+                 reporting.verdict(event_weighted, paper[2]), np.nan, np.nan))
     return pd.DataFrame(rows, columns=["quantity", "value", "paper", "verdict",
-                                       "value_admissible_offspring_only"])
+                                       "value_admissible_offspring_only",
+                                       "value_without_ALS_ALB_offspring"])
 
 
-def sensitivity_table(sample: EventSample, base: Model,
-                      thresholds: tuple[int, ...]) -> pd.DataFrame:
-    """Spectral radii when thinly observed channels get no kernel."""
+def sensitivity_table(sample: EventSample, base: Model, thresholds: tuple[int, ...],
+                      bounds: tuple[float, ...]) -> pd.DataFrame:
+    """Spectral radii under other sparsity thresholds and branching-ratio bounds."""
+    fitted = [(config.MIN_PARENT_EVENTS, config.MAX_BRANCHING, base)]
+    fitted += [(n, config.MAX_BRANCHING, models.fit_model(models.EXSD, sample, n, n))
+               for n in thresholds]
+    fitted += [(config.MIN_PARENT_EVENTS, bound,
+                models.fit_model(models.EXSD, sample, max_branching=bound))
+               for bound in bounds]
     rows = []
-    fitted = [(config.MIN_PARENT_EVENTS, base)]
-    fitted += [(n, models.fit_model(models.EXSD, sample, n, n)) for n in thresholds]
-    for threshold, model in fitted:
+    for threshold, bound, model in fitted:
         primary = radii(sample, model)
         gated = radii(sample, model, gated=True)
-        rows.append((threshold, int(np.sum(model.alpha > 0)),
+        rows.append((threshold, bound, int(np.sum(model.alpha > 0)),
                      int(np.sum(~model.converged)), *primary, *gated))
-    columns = ["min_events", "nonzero_kernels", "unconverged_types",
+    columns = ["min_events", "max_branching", "nonzero_kernels", "unconverged_types",
                "rho_1", "rho_2+", "rho_global",
                "rho_1_admissible", "rho_2+_admissible", "rho_global_admissible"]
     return pd.DataFrame(rows, columns=columns)
@@ -159,7 +170,9 @@ def kernel_table(model: Model) -> pd.DataFrame:
 
 def run(sample: EventSample, ticker: str, days: list[str],
         thresholds: tuple[int, ...] = config.MIN_EVENTS_SENSITIVITY,
-        directory: Path = reporting.RESULTS_DIR) -> dict[str, pd.DataFrame]:
+        directory: Path = reporting.RESULTS_DIR,
+        bounds: tuple[float, ...] = config.MAX_BRANCHING_SENSITIVITY
+        ) -> dict[str, pd.DataFrame]:
     """Fit ExsdHawkes on ``sample`` and write every table and figure."""
     model = models.fit_model(models.EXSD, sample)
     nu = pd.DataFrame({"event": EVENT_TYPES, "nu_per_s": model.nu,
@@ -170,7 +183,7 @@ def run(sample: EventSample, ticker: str, days: list[str],
         "exp1_transition_comparison": transition_comparison(model),
         "exp1_boundary_checks": boundary_checks(sample, model),
         "exp1_spectral_radii": radius_table(sample, model, config.PAPER_RADII_8306),
-        "exp1_radius_sensitivity": sensitivity_table(sample, model, thresholds),
+        "exp1_radius_sensitivity": sensitivity_table(sample, model, thresholds, bounds),
         "exp1_branching_comparison": branching_comparison(model),
         "exp1_kernels": kernel_table(model),
         "exp1_baselines": nu,

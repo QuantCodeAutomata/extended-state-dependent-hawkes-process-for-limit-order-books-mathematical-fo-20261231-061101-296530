@@ -53,6 +53,7 @@ def fit_model(
     min_parent_events: int = config.MIN_PARENT_EVENTS,
     min_excited_events: int = config.MIN_EXCITED_EVENTS,
     by_arrival: bool = config.KERNEL_BY_ARRIVAL_STATE,
+    max_branching: float = config.MAX_BRANCHING,
 ) -> Model:
     """Estimate one of ``MODEL_NAMES`` on ``sample``."""
     impact_by_state, impact_pooled = transition.price_impact(sample)
@@ -74,5 +75,6 @@ def fit_model(
     else:
         raise ValueError(f"unknown model {name!r}")
     fit = hawkes.fit_hawkes(sample, transition.gates(phi), min_parent_events,
-                            min_excited_events, by_arrival=by_arrival)
+                            min_excited_events, by_arrival=by_arrival,
+                            max_branching=max_branching)
     return Model(name, fit.nu, fit.alpha, fit.beta, phi, impact, fit.converged, by_arrival)

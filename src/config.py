@@ -44,8 +44,10 @@ MIN_EVENTS_SENSITIVITY = (30, 100, 300)
 # zero ALS/ALB rows of K(1) in Figure 3); False marks it by the state it leaves behind
 # (literal reading of eq. 9).
 KERNEL_BY_ARRIVAL_STATE = True
-# Bounds of the branching ratio alpha/beta of one kernel; not specified in the paper.
-BRANCHING_BOUNDS = (0.0, 50.0)
+# Upper bound of the branching ratio alpha/beta of one kernel; not specified in the paper.
+MAX_BRANCHING = 50.0
+# Alternative upper bounds reported as a sensitivity check; not specified in the paper.
+MAX_BRANCHING_SENSITIVITY = (5.0, 500.0)
 # Bounds of the kernel decay beta in 1/s (memory from 100 microseconds to 100 s);
 # not specified in the paper.
 DECAY_BOUNDS = (1e-2, 1e4)
@@ -58,7 +60,7 @@ INIT_BASELINE_SHARE = 0.5
 # Smallest admissible baseline intensity in events per second (nu > 0).
 BASELINE_FLOOR = 1e-8
 # Maximum L-BFGS-B iterations per excited event type; not specified in the paper.
-MAX_ITERATIONS = 1000
+MAX_ITERATIONS = 5000
 # Relative log-likelihood tolerance of L-BFGS-B; not specified in the paper.
 FIT_TOLERANCE = 1e-10
 # Threads used to fit excited event types in parallel.

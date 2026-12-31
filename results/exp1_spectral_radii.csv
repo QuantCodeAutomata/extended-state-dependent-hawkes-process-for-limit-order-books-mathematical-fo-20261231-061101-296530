@@ -1,0 +1,5 @@
+quantity,value,paper,verdict,value_admissible_offspring_only
+rho(1),0.821073,0.8632,reproduced,0.821073
+rho(2+),12.2136,1.2978,not reproduced,12.2065
+rho_global,0.821339,0.8993,reproduced,0.821137
+rho_global (event-weighted Pi),0.825498,0.8993,reproduced,

@@ -1,0 +1,15 @@
+event,nu_per_s,converged
+NMS,0.00349953,True
+NMB,0.00635989,True
+NLS,0.00609839,True
+NLB,0.00647283,True
+NCS,0.0176526,False
+NCB,0.0102437,True
+AMS,1e-08,True
+AMB,1e-08,True
+ALS,1.25253e-05,True
+ALB,1e-08,True
+ACS,4.3671e-06,True
+ACB,6.58942e-06,True
+MLS,1.9739e-05,True
+MLB,4.70249e-05,True

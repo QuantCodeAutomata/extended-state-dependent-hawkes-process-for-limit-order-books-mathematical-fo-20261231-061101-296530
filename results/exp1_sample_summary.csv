@@ -1,0 +1,25 @@
+item,value
+ticker,MUFG
+first day,2020-10-01
+last day,2020-12-31
+sessions,64
+events incl. pre-sampling,148061
+events in estimation window,123669
+time share x=1,0.999811
+time share x=2+,0.000189
+event share x=1,0.997065
+event share x=2+,0.002935
+events NMS,7928
+events NMB,6480
+events NLS,26294
+events NLB,29428
+events NCS,25085
+events NCB,27678
+events AMS,28
+events AMB,27
+events ALS,48
+events ALB,65
+events ACS,39
+events ACB,19
+events MLS,279
+events MLB,271
