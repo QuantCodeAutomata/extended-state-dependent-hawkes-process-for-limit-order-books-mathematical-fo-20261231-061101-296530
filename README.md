@@ -55,9 +55,9 @@ From the repository root:
 python -m pytest                        # all tests
 python -m pytest -m "not market_data"   # tests without the API
 python -m exp.exp1
-python -m exp.exp2                      # --paths N changes the simulated sessions per model
+python -m exp.exp2                      # --paths N changes the ensemble size per model
 python -m exp.exp3
-python -m exp.exp4                      # --paths N changes the simulated sessions
+python -m exp.exp4                      # --paths N changes the ensemble size
 ```
 
 `./reproduce.sh` runs the tests and the four experiments in this order.

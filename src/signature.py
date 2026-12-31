@@ -18,11 +18,16 @@ from src.simulate import simulate_path
 
 @dataclass(frozen=True)
 class Ensemble:
-    """Signature curves of simulated sessions, shape (paths, taus)."""
+    """Simulated replications of the sample.
+
+    ``curves`` (paths, taus) holds each path's signature averaged over its sessions,
+    ``events_per_session`` has shape (paths, sessions) and ``diverged`` (paths,) marks
+    paths with at least one session that was cut.
+    """
 
     curves: np.ndarray
-    events_per_path: np.ndarray
-    n_diverged: int
+    events_per_session: np.ndarray
+    diverged: np.ndarray
 
 
 def realized_volatility(time: np.ndarray, change: np.ndarray, open_mid: float,
@@ -76,10 +81,10 @@ def simulated_signature(
     seed: int = config.SEED,
     taus: np.ndarray = np.array(config.TAU_GRID),
 ) -> Ensemble:
-    """Ensemble of simulated sessions matched to the observed sessions.
+    """Ensemble of paths, each simulating one session per observed session.
 
-    Path ``i`` starts from the book state and mid-price of session ``i mod days``.
-    A diverged path is evaluated up to the time at which it was cut.
+    Session ``d`` of every path starts from the book state and mid-price of observed
+    session ``d``. A diverged session is evaluated up to the time at which it was cut.
     """
     if n_paths <= 0:
         raise ValueError("n_paths must be positive")
@@ -88,17 +93,21 @@ def simulated_signature(
     mean_events = np.mean([len(session.time) for session in sessions])
     max_events = int(config.MAX_EVENTS_MULTIPLE * mean_events)
     curves = np.full((n_paths, len(taus)), np.nan)
-    events_per_path = np.zeros(n_paths, dtype=np.int64)
-    n_diverged = 0
+    events_per_session = np.zeros((n_paths, len(sessions)), dtype=np.int64)
+    diverged = np.zeros(n_paths, dtype=bool)
     for i in range(n_paths):
-        day = i % len(sessions)
-        path = simulate_path(model, int(states[day]), end, max_events, seed + i)
-        events_per_path[i] = len(path.time)
-        n_diverged += path.diverged
-        stop = min(end, path.end_time)
-        if stop > start:
-            curves[i] = realized_volatility(path.time, path.dmid, mids[day], taus, start, stop)
-    return Ensemble(curves, events_per_path, n_diverged)
+        by_session = np.full((len(sessions), len(taus)), np.nan)
+        for d in range(len(sessions)):
+            path = simulate_path(model, int(states[d]), end, max_events,
+                                 seed + i * len(sessions) + d)
+            events_per_session[i, d] = len(path.time)
+            diverged[i] |= path.diverged
+            stop = min(end, path.end_time)
+            if stop > start:
+                by_session[d] = realized_volatility(path.time, path.dmid, mids[d], taus,
+                                                    start, stop)
+        curves[i] = np.nanmean(by_session, axis=0)
+    return Ensemble(curves, events_per_session, diverged)
 
 
 def signature_table(empirical: np.ndarray, ensembles: dict[str, Ensemble],
@@ -106,7 +115,7 @@ def signature_table(empirical: np.ndarray, ensembles: dict[str, Ensemble],
     """Mean and SD of the realized volatility per sampling interval and source.
 
     ``empirical`` has shape (days, taus); the SD is across days for the market data
-    and across simulated sessions for a model.
+    and across ensemble paths (sample averages) for a model.
     """
     table = pd.DataFrame({"tau_s": taus})
     curves = {"Real data": empirical}
@@ -118,15 +127,15 @@ def signature_table(empirical: np.ndarray, ensembles: dict[str, Ensemble],
 
 
 def stability_table(ensembles: dict[str, Ensemble], sessions: list[DayEvents]) -> pd.DataFrame:
-    """Divergent paths and simulated event counts of every ensemble."""
+    """Divergent paths and simulated event counts per session of every ensemble."""
     empirical = float(np.mean([len(session.time) for session in sessions]))
     rows = [
-        (name, len(e.curves), e.n_diverged, float(np.mean(e.events_per_path)),
-         int(np.max(e.events_per_path)), empirical)
+        (name, len(e.curves), e.events_per_session.shape[1], int(e.diverged.sum()),
+         float(np.mean(e.events_per_session)), int(np.max(e.events_per_session)), empirical)
         for name, e in ensembles.items()
     ]
-    return pd.DataFrame(rows, columns=["model", "paths", "diverged_paths",
-                                       "mean_events", "max_events",
+    return pd.DataFrame(rows, columns=["model", "paths", "sessions_per_path",
+                                       "diverged_paths", "mean_events", "max_events",
                                        "empirical_mean_events"])
 
 

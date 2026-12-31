@@ -84,8 +84,9 @@ TAU_GRID = (
     1e-4, 2e-4, 2.5e-4, 5e-4, 1e-3, 2e-3, 5e-3, 1e-2, 2e-2, 3e-2, 1e-1,
     2e-1, 3e-1, 5e-1, 1.0, 2.0, 3.0, 5.0, 10.0, 20.0, 30.0, 100.0,
 )
-# Simulated sessions per model; not specified in the paper.
-N_PATHS = 200
+# Ensemble paths per model, each a replication of all sample sessions; not specified
+# in the paper.
+N_PATHS = 50
 # A simulated session is stopped as divergent after this multiple of the mean
 # empirical number of events per session; not specified in the paper.
 MAX_EVENTS_MULTIPLE = 20

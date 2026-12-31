@@ -106,7 +106,7 @@ def main() -> None:
     """Run on the full sample of the Mizuho ADR."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--paths", type=int, default=config.N_PATHS,
-                        help="simulated sessions")
+                        help="ensemble paths")
     args = parser.parse_args()
     days = events.trading_days()
     sessions = events.load_sessions(config.TICKER_8411, days)

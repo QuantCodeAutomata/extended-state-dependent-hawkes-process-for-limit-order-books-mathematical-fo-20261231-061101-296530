@@ -134,7 +134,7 @@ def main() -> None:
     """Run on the full sample of the MUFG ADR."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--paths", type=int, default=config.N_PATHS,
-                        help="simulated sessions per model")
+                        help="ensemble paths per model")
     args = parser.parse_args()
     sessions = events.load_sessions(config.TICKER_8306, events.trading_days())
     tables = run(sessions, args.paths)

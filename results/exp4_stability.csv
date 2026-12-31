@@ -1,0 +1,2 @@
+model,paths,diverged_paths,mean_events,max_events,empirical_mean_events
+ExsdHawkes,200,0,490.615,911,490.328

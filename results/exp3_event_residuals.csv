@@ -1,0 +1,57 @@
+model,event,n,mean,ks,ks_pvalue,ljung_box_pvalue,q1,q2,q3,q4,paper_q1,verdict_q1,paper_q2,verdict_q2,paper_q3,verdict_q3,paper_q4,verdict_q4
+ExsdHawkes,NMS,7928,0.999331,0.103681,1.17578e-74,2.47823e-78,0.769717,1.74059,3.54197,6.0616,0.8,reproduced,2,partially reproduced,3.4,reproduced,4.6,partially reproduced
+ExsdHawkes,NMB,6480,0.998729,0.15358,6.29592e-134,6.08855e-145,0.681671,1.60387,3.58528,6.93742,0.3,not reproduced,0.8,not reproduced,1.4,not reproduced,2.2,not reproduced
+ExsdHawkes,NLS,26294,0.999979,0.104761,1.01007e-251,7.73207e-218,0.82586,1.68608,3.06427,5.32167,0.8,reproduced,2,partially reproduced,3.4,reproduced,4.6,partially reproduced
+ExsdHawkes,NLB,29428,0.999983,0.133711,0,8.29311e-117,0.771993,1.61689,3.24263,5.75042,0.3,not reproduced,0.8,not reproduced,1.4,not reproduced,2.2,not reproduced
+ExsdHawkes,NCS,25085,0.999124,0.11092,2.89692e-269,2.56939e-256,0.752315,1.61068,3.08576,5.71141,0.8,reproduced,1.8,partially reproduced,3,reproduced,4.2,partially reproduced
+ExsdHawkes,NCB,27678,0.999543,0.139508,0,1.64805e-134,0.682081,1.68206,3.35522,5.86313,0.3,not reproduced,0.8,not reproduced,1.4,not reproduced,2.2,not reproduced
+ExsdHawkes,AMS,28,0.974612,0.179707,0.290226,,0.627172,2.38749,3.36322,3.49744,0.8,partially reproduced,1.8,partially reproduced,3,partially reproduced,4.2,partially reproduced
+ExsdHawkes,AMB,27,0.934235,0.255118,0.048949,,0.990447,2.08678,3.11593,3.17006,0.3,not reproduced,0.8,not reproduced,1.4,not reproduced,2.2,partially reproduced
+ExsdHawkes,ALS,48,0.999266,0.187014,0.0607557,0.369609,0.915684,1.90144,2.35349,3.20994,0.8,partially reproduced,1.8,reproduced,2.8,partially reproduced,3.8,partially reproduced
+ExsdHawkes,ALB,65,0.988107,0.29112,2.25164e-05,0.599188,0.751532,1.60882,2.80221,3.26596,0.8,reproduced,1.8,partially reproduced,2.8,reproduced,3.8,partially reproduced
+ExsdHawkes,ACS,39,0.666843,0.399511,3.95186e-06,,0.385163,0.744849,1.94897,6.85544,0.8,not reproduced,1.8,not reproduced,3,partially reproduced,4.2,not reproduced
+ExsdHawkes,ACB,19,0.880798,0.227328,0.240603,,0.652621,1.12956,3.8324,3.86898,0.8,partially reproduced,1.8,partially reproduced,2.8,partially reproduced,3.8,reproduced
+ExsdHawkes,MLS,279,0.997554,0.0844823,0.0351186,0.000641875,0.844817,1.91384,2.83081,4.28038,0.8,reproduced,1.8,reproduced,2.8,reproduced,3.8,partially reproduced
+ExsdHawkes,MLB,271,0.994876,0.137797,5.97097e-05,0.276693,0.79809,1.68713,2.66505,4.08949,0.8,reproduced,1.8,reproduced,2.8,reproduced,4,reproduced
+SD-Hawkes,NMS,7928,0.999327,0.104101,2.92807e-75,9.73196e-80,0.766871,1.74002,3.52344,6.08118,,,,,,,,
+SD-Hawkes,NMB,6480,0.998729,0.15358,6.29592e-134,6.08855e-145,0.681671,1.60387,3.58528,6.93742,,,,,,,,
+SD-Hawkes,NLS,26294,0.999979,0.104761,1.01007e-251,7.73207e-218,0.82586,1.68608,3.06427,5.32167,,,,,,,,
+SD-Hawkes,NLB,29428,0.999983,0.133711,0,8.29311e-117,0.771993,1.61689,3.24263,5.75042,,,,,,,,
+SD-Hawkes,NCS,25085,0.999124,0.11092,2.89692e-269,2.56939e-256,0.752315,1.61068,3.08576,5.71141,,,,,,,,
+SD-Hawkes,NCB,27678,0.999543,0.139508,0,1.64805e-134,0.682081,1.68206,3.35522,5.86313,,,,,,,,
+SD-Hawkes,AMS,28,0.97497,0.194378,0.211145,,0.602975,2.43041,3.35314,3.47175,,,,,,,,
+SD-Hawkes,AMB,27,0.93549,0.276035,0.0260855,,0.965698,2.07523,3.13154,3.24989,,,,,,,,
+SD-Hawkes,ALS,48,0.995816,0.250983,0.00376131,0.536593,1.02227,1.53263,2.0997,2.6177,,,,,,,,
+SD-Hawkes,ALB,65,0.986092,0.319861,2.04749e-06,0.417159,0.923472,1.34678,1.73036,2.5448,,,,,,,,
+SD-Hawkes,ACS,39,0.667944,0.373976,2.09165e-05,,0.378674,0.7187,1.96203,6.8296,,,,,,,,
+SD-Hawkes,ACB,19,0.878954,0.246959,0.165954,,0.636884,1.09253,3.86566,4.15447,,,,,,,,
+SD-Hawkes,MLS,279,0.99751,0.0864734,0.0289912,0.000308302,0.854339,1.894,2.87546,4.35864,,,,,,,,
+SD-Hawkes,MLB,271,0.994904,0.136564,7.18784e-05,0.263426,0.776098,1.6983,2.69435,4.07043,,,,,,,,
+Constant Hawkes,NMS,7928,0.999327,0.104797,2.88665e-76,4.86494e-80,0.766506,1.73989,3.52712,6.13296,0.4,not reproduced,1.2,partially reproduced,2,not reproduced,2.7,not reproduced
+Constant Hawkes,NMB,6480,0.998742,0.154561,1.19762e-135,2.27053e-147,0.681901,1.61106,3.574,6.89221,0.2,not reproduced,0.6,not reproduced,1.2,not reproduced,2,not reproduced
+Constant Hawkes,NLS,26294,0.999978,0.104201,4.89868e-249,6.81697e-218,0.825834,1.68816,3.06803,5.3244,0.4,not reproduced,1.8,reproduced,2.4,partially reproduced,3.4,not reproduced
+Constant Hawkes,NLB,29428,0.999985,0.133611,0,7.83417e-117,0.770816,1.61524,3.24134,5.75926,0.2,not reproduced,0.6,not reproduced,1.2,not reproduced,2,not reproduced
+Constant Hawkes,NCS,25085,0.999116,0.1115,4.34019e-272,4.1466e-258,0.752002,1.60981,3.08426,5.71514,0.4,not reproduced,1.4,partially reproduced,2.4,partially reproduced,3.2,not reproduced
+Constant Hawkes,NCB,27678,0.999547,0.139714,0,4.97921e-137,0.682648,1.68275,3.35341,5.89955,0.2,not reproduced,0.6,not reproduced,1.2,not reproduced,2,not reproduced
+Constant Hawkes,AMS,28,0.974704,0.185964,0.254232,,0.616321,2.3806,3.35146,3.47909,0.4,not reproduced,1.4,not reproduced,2.4,partially reproduced,3.2,reproduced
+Constant Hawkes,AMB,27,0.934255,0.25426,0.0501738,,0.995055,2.08154,3.11173,3.16418,0.2,not reproduced,0.6,not reproduced,1.2,not reproduced,2,not reproduced
+Constant Hawkes,ALS,48,0.98822,0.322946,5.90172e-05,0.613294,1.05185,1.30719,1.45936,2.04012,0.4,not reproduced,1.2,reproduced,1.8,partially reproduced,2.4,partially reproduced
+Constant Hawkes,ALB,65,0.987417,0.36175,3.97889e-08,0.761795,0.955395,1.39579,1.62571,2.00632,0.4,not reproduced,1.2,partially reproduced,1.8,reproduced,2.4,partially reproduced
+Constant Hawkes,ACS,39,0.668033,0.37319,2.19725e-05,,0.378783,0.718875,1.96022,6.82809,0.4,reproduced,1.4,partially reproduced,2.4,partially reproduced,3.2,not reproduced
+Constant Hawkes,ACB,19,0.871023,0.247021,0.16575,,0.592679,1.11764,3.83109,4.12804,0.4,partially reproduced,1.2,reproduced,2.4,not reproduced,3.2,partially reproduced
+Constant Hawkes,MLS,279,0.997583,0.0824307,0.04259,0.00129331,0.854875,1.91841,2.83521,4.31373,0.4,not reproduced,1.4,partially reproduced,2.4,partially reproduced,3.2,partially reproduced
+Constant Hawkes,MLB,271,0.994832,0.132371,0.000133429,0.332169,0.760457,1.71444,2.72828,4.03511,0.4,not reproduced,1.4,partially reproduced,2.4,partially reproduced,3.6,partially reproduced
+Poisson,NMS,7928,0.997454,0.447378,0,1.28284e-246,0.210456,1.47098,5.05578,10.8092,0.8,not reproduced,2,partially reproduced,3.4,partially reproduced,5,not reproduced
+Poisson,NMB,6480,0.997389,0.432611,0,2.80459e-113,0.281344,1.61346,4.81103,9.88237,0.4,partially reproduced,1.4,partially reproduced,2.4,not reproduced,3.6,not reproduced
+Poisson,NLS,26294,0.99996,0.599202,0,0,0.0342536,1.1666,4.69374,11.0575,0.8,not reproduced,2,partially reproduced,3.4,partially reproduced,4.6,not reproduced
+Poisson,NLB,29428,0.99996,0.674834,0,0,0.0191588,1.04164,4.88849,11.5452,0.4,not reproduced,1.4,partially reproduced,2.4,not reproduced,3.6,not reproduced
+Poisson,NCS,25085,0.997454,0.548085,0,2.94309e-281,0.0915867,1.24959,4.47181,10.2529,0.8,not reproduced,1.8,partially reproduced,3,partially reproduced,4.2,not reproduced
+Poisson,NCB,27678,0.997454,0.607814,0,0,0.0284436,1.23139,4.6567,10.943,0.4,not reproduced,1.4,partially reproduced,2.4,not reproduced,3.6,not reproduced
+Poisson,AMS,28,0.956771,0.345949,0.00169335,,0.774496,2.15295,4.38789,4.57724,0.8,reproduced,1.8,partially reproduced,3,partially reproduced,4.2,reproduced
+Poisson,AMB,27,0.901854,0.338834,0.00286894,,0.618553,2.40456,3.60397,4.01412,0.4,not reproduced,1.4,not reproduced,2.4,not reproduced,3.6,partially reproduced
+Poisson,ALS,48,0.956771,0.439761,5.71918e-09,0.627152,0.522338,2.50974,4.00757,7.23495,0.8,partially reproduced,1.8,partially reproduced,2.8,partially reproduced,3.8,not reproduced
+Poisson,ALB,65,0.901854,0.600724,5.75093e-23,0.00357757,0.0500728,2.68612,5.08797,8.46736,0.8,not reproduced,1.8,partially reproduced,2.8,not reproduced,3.8,not reproduced
+Poisson,ACS,39,0.502348,0.88923,1.09554e-37,,8.14007e-05,0.0054398,2.98439,7.37631,0.8,not reproduced,1.8,not reproduced,3,reproduced,4.2,not reproduced
+Poisson,ACB,19,0.581663,0.682976,2.50324e-09,,0.00100645,0.871169,2.08632,5.47961,0.8,not reproduced,1.8,not reproduced,2.8,partially reproduced,3.8,partially reproduced
+Poisson,MLS,279,0.985261,0.167526,2.59063e-07,1.71305e-06,0.838009,2.25511,3.84746,5.07295,0.8,reproduced,1.8,partially reproduced,3,partially reproduced,4,partially reproduced
+Poisson,MLB,271,0.981244,0.128791,0.000222763,0.00310114,0.761436,2.01264,3.73161,4.57097,0.8,reproduced,1.8,partially reproduced,2.8,partially reproduced,4,partially reproduced

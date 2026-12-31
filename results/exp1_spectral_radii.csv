@@ -1,5 +1,5 @@
-quantity,value,paper,verdict,value_admissible_offspring_only,value_without_ALS_ALB_offspring
-rho(1),0.821064,0.8632,reproduced,0.821064,0.821064
-rho(2+),12.2165,1.2978,not reproduced,12.2093,1.50678
-rho_global,0.821329,0.8993,reproduced,0.821127,0.821162
-rho_global (event-weighted Pi),0.825477,0.8993,reproduced,,
+quantity,value,paper,verdict,value_admissible_offspring_only,value_without_ALS_ALB_offspring,value_realized_in_admissible_time
+rho(1),0.820425,0.8632,reproduced,0.820425,0.820425,0.817586
+rho(2+),42.1897,1.2978,not reproduced,42.1897,1.31722,1.58231
+rho_global,0.820707,0.8993,reproduced,0.820437,0.820501,0.817618
+rho_global (event-weighted Pi),0.825613,0.8993,reproduced,,,
